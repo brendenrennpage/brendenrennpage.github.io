@@ -14,8 +14,11 @@ certainly a stock split, not a real move. The script refuses to publish and
 exits non-zero instead of writing a wrong index. A split needs a manual
 share-table edit (the forward-only split rule is still unconfirmed).
 
-Price sources (free, no key): Stooq daily history CSV first, Yahoo Finance
-chart API as fallback. Stdlib only.
+Price sources (free, no key): Yahoo Finance chart API first, Stooq daily
+history CSV as fallback. Stdlib only. A global 5-minute deadline aborts
+the run if any source hangs past its per-request timeout (a trickling
+server can defeat the 30s socket timeout), so a stuck run fails fast
+instead of hanging the Action for hours.
 
 Usage:
   python3 scripts/update_index.py            # fetch, compute, write JSON
@@ -24,6 +27,7 @@ Usage:
 import csv
 import io
 import json
+import signal
 import sys
 import urllib.request
 from datetime import date
@@ -55,6 +59,15 @@ DEC1_CLOSES = {
     "TSLA": 424.46, "INTC": 62.54,
 }
 SPLIT_GUARD_PCT = 35.0
+GLOBAL_TIMEOUT_SECS = 300
+
+
+class GlobalTimeout(Exception):
+    pass
+
+
+def _on_timeout(signum, frame):
+    raise GlobalTimeout("global 5-minute deadline hit — a price source hung")
 
 
 def index_value(closes):
@@ -95,12 +108,16 @@ def fetch_yahoo(symbol):
 def fetch_all():
     closes, prev_closes, trade_date = {}, {}, None
     for symbol in SHARES:
+        print(f"fetching {symbol}...", flush=True)
         last_error = None
-        for fetcher in (fetch_stooq, fetch_yahoo):
+        for name, fetcher in (("yahoo", fetch_yahoo), ("stooq", fetch_stooq)):
             try:
+                print(f"  {name}...", flush=True)
                 d, close, prev = fetcher(symbol)
+                print(f"  {name}: {close} (prev {prev})", flush=True)
                 break
             except Exception as exc:  # try the next source
+                print(f"  {name} failed: {exc}", flush=True)
                 last_error = exc
         else:
             raise RuntimeError(f"no price for {symbol}: {last_error}")
@@ -127,7 +144,15 @@ def self_test():
 def main():
     if "--self-test" in sys.argv:
         return self_test()
-    trade_date, closes, prev_closes = fetch_all()
+    signal.signal(signal.SIGALRM, _on_timeout)
+    signal.alarm(GLOBAL_TIMEOUT_SECS)
+    try:
+        trade_date, closes, prev_closes = fetch_all()
+    except GlobalTimeout as exc:
+        print(f"TIMEOUT: {exc}", file=sys.stderr)
+        return 3
+    finally:
+        signal.alarm(0)
     for symbol in SHARES:
         move = (closes[symbol] - prev_closes[symbol]) / prev_closes[symbol] * 100
         if abs(move) > SPLIT_GUARD_PCT:
