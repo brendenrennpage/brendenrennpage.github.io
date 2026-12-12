@@ -9,15 +9,16 @@ Rule (Brenden, Dec 1 2026): shares by EBITA rank, 10 down to 1.
 Value = sum(shares x close). Change % is vs the previous trading day's
 value, computed from the previous closes with the same shares.
 
-Share counts: fetched from the Monkey Pig wiki's public page, which the
-weekly ranking check maintains in an invisible JSON block
-(id="monkey-pig-shares"). The fetched table is used only if it contains
-exactly the 10 tickers with shares a permutation of 1..10 (sum 55);
-otherwise the shares from the existing index-value.json in the repo
-checkout are kept (last known good), and only if that is missing/invalid
-are the hardcoded FALLBACK_SHARES below used; the reason is logged either
-way. This keeps ranking changes flowing to the ticker without a repo
-edit, and never lets a bad page publish a wrong share table.
+Share counts: fetched as CSV from the "Monkey Pig Index Shares" Google
+Sheet, which the weekly ranking check maintains (anyone-with-link view;
+the table is the same share counts published on the wiki). The fetched
+table is used only if it contains exactly the 10 tickers with shares a
+permutation of 1..10 (sum 55); otherwise the shares from the existing
+index-value.json in the repo checkout are kept (last known good), and
+only if that is missing/invalid are the hardcoded FALLBACK_SHARES below
+used; the reason is logged either way. This keeps ranking changes
+flowing to the ticker without a repo edit, and never lets a bad sheet
+publish a wrong share table.
 
 Split guard: if any one stock moves more than 35% in a day, that is almost
 certainly a stock split, not a real move. The script refuses to publish and
@@ -37,7 +38,6 @@ Usage:
 import csv
 import io
 import json
-import re
 import signal
 import sys
 import urllib.request
@@ -50,9 +50,10 @@ FALLBACK_SHARES = {
 # Active share table; replaced by load_shares() in main(). --self-test
 # uses the fallback so it never touches the network.
 SHARES = dict(FALLBACK_SHARES)
-WIKI_SHARES_URL = (
-    "https://muse.ai/s/monkey-pig-wiki-xtt6xgxho6hxe7j/"
-    "pta75EfmfBdYJ9hv74m3iTp_AXNkTatZ9UxqoCTMLoE"
+SHEET_CSV_URL = (
+    "https://docs.google.com/spreadsheets/d/"
+    "1wLeDwRwpcJwkv-GKwl86EDoCEpPRgCuFUaien6Dyeas"
+    "/export?format=csv&gid=0"
 )
 # Stooq symbols: TSM is an ADR, T is AT&T.
 STOOQ = {
@@ -103,44 +104,39 @@ def validate_shares(shares):
     return {t: int(shares[t]) for t in FALLBACK_SHARES}
 
 
-def parse_wiki_shares(html):
-    """Extract the monkey-pig-shares JSON block from the wiki page.
+def parse_sheet_shares(csv_text):
+    """Extract the share table from the sheet's CSV export.
 
-    Tolerates the block arriving as raw HTML or inside a JS bundle with
-    escaped quotes: find the marker, then read ticker:number pairs from
-    the first {...} after it.
+    Expected shape: a "ticker,shares" header row, then one row per
+    ticker. Anything else raises, and the caller falls back.
     """
-    marker = html.find("monkey-pig-shares")
-    if marker < 0:
-        raise ValueError("monkey-pig-shares block not found in wiki page")
-    brace = html.find("{", marker)
-    end = html.find("}", brace)
-    if brace < 0 or end < 0 or end - brace > 1000:
-        raise ValueError("monkey-pig-shares block is malformed")
-    pairs = re.findall(
-        r'\\?"(NVDA|MSFT|AAPL|GOOGL|MU|TSM|VZ|T|TSLA|INTC)\\?"'
-        r"\s*:\s*(\d+)",
-        html[brace:end + 1],
-    )
-    if len(pairs) != 10:
-        raise ValueError(f"found {len(pairs)} ticker entries, expected 10")
-    return validate_shares({t: int(v) for t, v in pairs})
+    shares = {}
+    for row in csv.reader(io.StringIO(csv_text)):
+        if len(row) < 2:
+            continue
+        ticker = row[0].strip().upper()
+        if ticker == "TICKER" or not ticker:
+            continue
+        shares[ticker] = int(row[1].strip())
+    if len(shares) != 10:
+        raise ValueError(f"found {len(shares)} ticker entries, expected 10")
+    return validate_shares(shares)
 
 
 def load_shares():
-    """Fetch share counts from the wiki; fall back to hardcoded shares."""
+    """Fetch share counts from the sheet; fall back if unavailable."""
     try:
         req = urllib.request.Request(
-            WIKI_SHARES_URL, headers={"User-Agent": "Mozilla/5.0"})
+            SHEET_CSV_URL, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
-            body = resp.read(2_000_001)
-        if len(body) > 2_000_000:
-            raise ValueError("wiki page larger than 2MB cap")
-        shares = parse_wiki_shares(body.decode("utf-8", "replace"))
-        print(f"shares: from wiki {shares}", flush=True)
+            body = resp.read(1_000_001)
+        if len(body) > 1_000_000:
+            raise ValueError("sheet CSV larger than 1MB cap")
+        shares = parse_sheet_shares(body.decode("utf-8", "replace"))
+        print(f"shares: from sheet {shares}", flush=True)
         return shares
     except Exception as exc:
-        print(f"shares: wiki fetch/parse failed ({exc})", file=sys.stderr,
+        print(f"shares: sheet fetch/parse failed ({exc})", file=sys.stderr,
               flush=True)
     try:
         with open("index-value.json") as fh:
@@ -217,9 +213,9 @@ def self_test():
     # 3 cents lower, because the chat's GOOGL product line was $2,099.83
     # instead of $2,099.86 (see DEC1_CLOSES note above).
     assert value == 18203.27, f"self-test failed: got {value}"
-    sample = ('<script type="application/json" id="monkey-pig-shares">'
-              + json.dumps(FALLBACK_SHARES) + "</script>")
-    assert parse_wiki_shares(sample) == FALLBACK_SHARES
+    sample = "ticker,shares\n" + "\n".join(
+        f"{t},{v}" for t, v in FALLBACK_SHARES.items()) + "\n"
+    assert parse_sheet_shares(sample) == FALLBACK_SHARES
     print(f"self-test OK: Dec 1 closes -> {value:,.2f}; shares parser OK")
     return 0
 
