@@ -262,7 +262,7 @@ body.charts-only table.data{display:none}
   <main id="article" tabindex="-1"></main>
 </div>
 <script>
-var TITLES = {home:"Monkey Pig Index",mpindex:"M&P Index",nvidia:"Nvidia",microsoft:"Microsoft",apple:"Apple",alphabet:"Alphabet",micron:"Micron",tsmc:"TSMC",verizon:"Verizon",att:"AT&T",tesla:"Tesla",intel:"Intel",brendentest:"The Brenden Test",boommeter:"The Boom Meter",notation:"The Notation",ownershipweb:"The Ownership Web",anthropic:"Anthropic",satellite:"Satellite Joint Venture",memory:"The Memory Shortage",gates:"The Tesla Three Gates",berkshire:"Berkshire Hathaway",softbank:"SoftBank",brookfield:"Brookfield",blackrock:"BlackRock",ast:"AST SpaceMobile",marvell:"Marvell",openai:"OpenAI",mistral:"Mistral AI",verily:"Verily",figure:"Figure AI",watchlist:"Watchlist",sources:"Sources and Labels",whitepaper:"White Paper"};
+var TITLES = {home:"Monkey Pig Index",mpindex:"M&P Index",nvidia:"Nvidia",microsoft:"Microsoft",apple:"Apple",alphabet:"Alphabet",micron:"Micron",tsmc:"TSMC",verizon:"Verizon",att:"AT&T",tesla:"Tesla",intel:"Intel",brendentest:"The Brenden Test",boommeter:"The Boom Meter",notation:"The Notation",ownershipweb:"The Ownership Web",anthropic:"Anthropic",satellite:"Satellite Joint Venture",memory:"The Memory Shortage",gates:"The Tesla Three Gates",figuremethod:"Figure",berkshire:"Berkshire Hathaway",softbank:"SoftBank",brookfield:"Brookfield",blackrock:"BlackRock",ast:"AST SpaceMobile",marvell:"Marvell",openai:"OpenAI",mistral:"Mistral AI",verily:"Verily",figure:"Figure AI",watchlist:"Watchlist",sources:"Sources and Labels",whitepaper:"White Paper"};
 function wl(id,label){ return '<a href="#/'+id+'" data-page="'+id+'">'+(label||TITLES[id]||id)+'</a>'; }
 function ib(title, rows){ var h='<div class="infobox"><div class="ib-title">'+title+'</div><table>'; rows.forEach(function(r){ h+='<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>'; }); return h+'</table></div>'; }
 function finTable(rows){ var h='<table class="data"><tr><th>Year</th><th class="num">Revenue</th><th class="num">Free cash flow</th><th class="num">Cash &amp; investments</th><th class="num">Total debt</th></tr>'; rows.forEach(function(r){ h+='<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td></tr>'; }); return h+'</table>'; }
@@ -393,6 +393,21 @@ body:'<p>Theory for '+wl('tesla')+' (Nov 6, 2026). Three gates, each bigger. Ass
 '<h2>Gate 2 — Terafab volume (Q3 2028)</h2><p>Tesla makes its own SRAM at volume in Terafab, Grimes County, Texas ($16.8B first phase, Aug 6, 2026). Marker: Terafab updates, Tesla–'+wl('tsmc','TSMC')+' pair, either direction. C.C. Wei’s condition: TSMC doesn’t rent fabs — if TSMC is in, TSMC runs it; the process <i>is</i> the company.</p>'+
 '<h2>Gate 3 — Optimus deployment</h2><p><i>First outside-company deliveries planned end 2027, at volume after Q3 2028.</i> Optimus ships to consumers with Tesla SRAM inside: Brenden’s personal sell theory — the sole exception to “just hold.” Not a signal for anyone else. (Nov 17, 2026: leg work done, story realized.)</p>'+
 '<h2>Related watch</h2><p>'+wl('tesla')+' deal: '+wl('micron')+' — flag early, before Wall Street prices it in. (None announced; a Nov 3 feed claim was corrected Nov 4.)</p>' };
+P.figuremethod = { title:"Figure", cat:"Concepts", tag:"Pinned Dec 15, 2026 · hypothetical backtest",
+body:'<p>Ten companies. Filing numbers in. One picture out.</p>'+
+'<div class="vizpanel"><h2>$800,000 in — $20,000 a quarter, 2017–2026</h2>'+
+'<svg viewBox="0 0 720 300" width="100%" role="img" aria-label="Even spread $4.25 million plus 431 percent versus Figure $6.96 million plus 770 percent" style="display:block;max-width:720px">'+
+'<text x="0" y="28" fill="#fff" font-size="20" font-weight="600">Even spread</text>'+
+'<rect x="0" y="42" width="367" height="44" fill="#d7dde9"></rect>'+
+'<text x="380" y="72" fill="#d7dde9" font-size="22" font-weight="600">$4.25M&nbsp;&nbsp;+431%</text>'+
+'<text x="0" y="148" fill="#fff" font-size="20" font-weight="600">Figure</text>'+
+'<rect x="0" y="162" width="600" height="44" fill="#35e035"></rect>'+
+'<text x="0" y="248" fill="#35e035" font-size="26" font-weight="700">$6.96M&nbsp;&nbsp;+770%</text>'+
+'<text x="0" y="286" fill="#a3adc2" font-size="15">Both bars on the same scale.</text></svg>'+
+'<p class="viznote">Hypothetical backtest on historical prices, 2017–2026: $800,000 contributed in quarterly installments, valued Dec 11, 2026. Not trading advice.</p></div>'+
+'<p><b>Ingredients:</b> sales, building spend, and wear on equipment — from filings. The rule itself stays in the kitchen: this page shows the window, not the recipe.</p>'+
+'<p><b>The risk in the picture:</b> two companies took most of the money. A result this concentrated can swing hard the other way. Past hypothetical result, not a promise.</p>' };
+
 </script>
 <script>
 function ib(title, rows){ var h='<div class="infobox"><div class="ib-title">'+title+'</div><table>'; rows.forEach(function(r){ h+='<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>'; }); return h+'</table></div>'; }
@@ -833,7 +848,7 @@ var LOCK_SECTIONS = {
     url: 'https://brendenren.gumroad.com/l/vpnwv',
     store: 'mpw-unlock-concepts',
     name: 'concepts pages',
-    blurb: 'Paid wiki: the concepts pages — Brenden Test, Boom Meter, Notation, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates.'
+    blurb: 'Paid wiki: the concepts pages — Brenden Test, Boom Meter, Notation, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates, Figure.'
   }
 };
 var LOCKED_PAGES = {};
@@ -841,7 +856,7 @@ var LOCKED_PAGES = {};
  'ast','marvell','openai','mistral','verily','figure',
  'berkshire','softbank','brookfield','blackrock','watchlist']
  .forEach(function(id){ LOCKED_PAGES[id] = 'companies'; });
-['brendentest','boommeter','notation','ownershipweb','anthropic','satellite','memory','gates']
+['brendentest','boommeter','notation','ownershipweb','anthropic','satellite','memory','gates','figuremethod']
  .forEach(function(id){ LOCKED_PAGES[id] = 'concepts'; });
 function lockSectionOf(id){ return LOCKED_PAGES[id] || null; }
 function sectionUnlocked(sec){
@@ -956,7 +971,7 @@ var ORDER = [
  ["Home",[["home","Monkey Pig Index"]]],
  ["The Index",[["mpindex","M&P Index"]]],
  ["Companies",[["nvidia","Nvidia","NVDA · #1"],["microsoft","Microsoft","MSFT · #2"],["apple","Apple","AAPL · #3"],["alphabet","Alphabet","GOOGL · #4"],["micron","Micron","MU · #5"],["tsmc","TSMC","TSM · #6"],["verizon","Verizon","VZ · #7"],["att","AT&T","T · #8"],["tesla","Tesla","TSLA · #9"],["intel","Intel","INTC · #10"]]],
- ["Concepts",[["brendentest","The Brenden Test"],["boommeter","The Boom Meter"],["notation","The Notation"],["ownershipweb","The Ownership Web"],["anthropic","Anthropic"],["satellite","Satellite Joint Venture"],["memory","The Memory Shortage"],["gates","The Tesla Three Gates"]]],
+ ["Concepts",[["brendentest","The Brenden Test"],["boommeter","The Boom Meter"],["notation","The Notation"],["ownershipweb","The Ownership Web"],["anthropic","Anthropic"],["satellite","Satellite Joint Venture"],["memory","The Memory Shortage"],["gates","The Tesla Three Gates"],["figuremethod","Figure"]]],
  ["Shared assets",[["ast","AST SpaceMobile"],["marvell","Marvell"],["openai","OpenAI"],["mistral","Mistral AI"],["verily","Verily"],["figure","Figure AI"]]],
  ["More",[["whitepaper","White Paper"],["watchlist","Watchlist"],["sources","Sources and Labels"]]]
 ];
