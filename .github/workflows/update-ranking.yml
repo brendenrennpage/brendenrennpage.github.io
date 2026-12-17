@@ -1,4 +1,4 @@
-name: Update Monkey Pig ranking from SEC EDGAR
+name: Ranking Bot
 on:
   schedule:
     - cron: "9 12 * * 1"
@@ -25,7 +25,7 @@ jobs:
             echo "ranking-data.json unchanged; nothing to commit."
             exit 0
           fi
-          git config user.name "monkey-pig-ranking-bot"
+          git config user.name "ranking-bot"
           git config user.email "actions@users.noreply.github.com"
           git add ranking-data.json
           git commit -m "Auto-update ranking data from SEC EDGAR"
