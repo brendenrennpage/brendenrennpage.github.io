@@ -430,6 +430,11 @@ h1.article{text-transform:none}
 .pricecard.featured{border-color:rgba(53,224,53,.65);box-shadow:var(--shadow-sm)}
 .freebadge{display:inline-block;align-self:flex-start;border:1px solid rgba(53,224,53,.6);color:var(--green);border-radius:999px;padding:.08rem .55rem;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .trustline{color:var(--muted);font-size:.94rem;margin:.4rem 0 1rem}
+.refundhelp{border:1px solid rgba(53,224,53,.45);background:rgba(53,224,53,.06);border-radius:var(--radius);padding:1rem 1.1rem;margin:1rem 0}
+.refundhelp h3{margin:0 0 .5rem;color:#fff}
+.refundhelp ol{margin:.4rem 0 .6rem;padding-left:1.35rem}
+.refundhelp li{margin:.35rem 0}
+.refundhelp p{margin:.5rem 0 0}
 .readcta{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 1.4rem}
 .readcta a{display:inline-flex;align-items:center;min-height:2.85rem;padding:.65rem 1rem;border:1px solid var(--border);border-radius:var(--radius);background:rgba(255,255,255,.03);color:#fff;text-decoration:none;font-weight:600}
 .readcta a.primary{background:#fff;color:#07142f;border-color:#fff}
@@ -1098,7 +1103,7 @@ body:
 '<p>A number without its story can mean the opposite of what it seems, so read dollars first, rank second, index value last. Rank does not say a stock is cheap or earnings will last: EBITA is not cash or final profit — it leaves out interest, taxes and (where separated) amortization, while depreciation counts — and high rank can sit beside heavy debt or spending. Ten is narrow, several depend on the same data-center spending, and filings arrive after the fact and can be restated.</p>'+
 '<p>Free on the wiki: the home page and index, each company page’s introduction and its tables and graphs, the aggregate page, Sources and Labels, this white paper, the Figure page and the author page are free and give real value first; three paid products sit behind them, sold through Gumroad:</p>'+
 '<table class="data"><tr><th>Product</th><th class="num">Price</th><th>What you get</th></tr><tr><td>Spreadsheet data</td><td class="num">$50</td><td>The underlying company data as a spreadsheet file. <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">brendenren.gumroad.com/l/lapedb</a></td></tr><tr><td>Company Access</td><td class="num">$10</td><td>Access to the locked contents under every subheading on the ten company pages — spending, profitability, financial position, operations, guidance, biggest holders, stakes, Concepts (The Test and buy/sell theories), notes and sources. The introduction and the tables and graphs above the subheadings stay free. <a href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">brendenren.gumroad.com/l/iswbmv</a></td></tr><tr><td>Concepts</td><td class="num">$10</td><td>Access to the standalone concept pages — The Test, Boom Meter, Bloc Network, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates. Figure is free. Separate key: it does not unlock the company-page subheadings, and Company Access does not unlock these pages. <a href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">brendenren.gumroad.com/l/vpnwv</a></td></tr></table>'+
-'<p>Together: $70 ($50 spreadsheet + $10 Company Access for the company subheadings + $10 Concepts for the standalone concept pages), checkout through Gumroad. Check the product page; prices and contents can change. Start free. Paying buys research material, not a recommendation, prediction or promise. Support and refunds go through Gumroad: reply to your Gumroad receipt or contact through the product page you bought from.</p>'+
+'<p>Together: $70 ($50 spreadsheet + $10 Company Access for the company subheadings + $10 Concepts for the standalone concept pages), checkout through Gumroad. Check the product page; prices and contents can change. Start free. Paying buys research material, not a recommendation, prediction or promise. Need help or a refund? 1) Find your Gumroad receipt email (check spam). 2) Reply to it and say \u201crefund\u201d or explain the problem — your order stays attached. 3) No receipt? Contact the seller from the product page you bought from. Still stuck? See <a href=\"https://gumroad.com/help/article/190-how-do-i-get-a-refund\" target=\"_blank\" rel=\"noopener\">Gumroad\u2019s refund help page</a>. If approved, Gumroad returns the money to your original payment method; card refunds usually take 5\u201310 business days to appear.</p>'+
 '<h2>API</h2>'+
 '<p>The API is future and planned, not built; no price or date promised. If built, it would expose what the wiki already shows — ranking, index value and underlying company data — for software to read. Until then, wiki and spreadsheet are the product.</p>'+
 '<h2>Conclusion</h2>'+
@@ -1251,6 +1256,14 @@ function findAccessRecord(email, sec){
     });
   });
 }
+function refundHelpHTML(productLinks){
+  return '<div class="refundhelp"><h3>Need help or a refund?</h3><ol>' +
+    '<li><b>Find your Gumroad receipt email.</b> Check your spam folder if you do not see it.</li>' +
+    '<li><b>Reply to that receipt.</b> Say \u201crefund\u201d or explain the problem. Your order stays attached to the message, so we can find it fast.</li>' +
+    '<li><b>No receipt?</b> Open ' + productLinks + ' and contact the seller from the product page.</li>' +
+    '<li><b>Still stuck?</b> Use <a href="https://gumroad.com/help/article/190-how-do-i-get-a-refund" target="_blank" rel="noopener">Gumroad\u2019s refund help page</a>.</li></ol>' +
+    '<p class="small">If a refund is approved, Gumroad sends the money back to your original payment method. Card refunds usually take 5\u201310 business days to appear.</p></div>';
+}
 function companyLockPanelHTML(heads){
   var cfg = LOCK_SECTIONS.companies;
   var inside = (heads && heads.length) ? '<p><b>What is inside</b></p><ul class="whatsinside">' + heads.map(function(h){ return '<li>' + LOCK_SVG + escHtml(h) + '</li>'; }).join('') + '</ul>' : '';
@@ -1260,7 +1273,7 @@ function companyLockPanelHTML(heads){
     '<p>Checkout on Gumroad. Your access code arrives with your receipt. Enter email + code once; after that, email alone unlocks on any device. The code is never spent.</p>' +
     '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get Company Access — $10</a>' +
     lockFormHTML('companies') +
-    '<p class="small">Support and refunds: reply to your Gumroad receipt, or contact through the <a href="' + cfg.url + '" target="_blank" rel="noopener">Company Access product page on Gumroad</a>.</p></div>';
+    refundHelpHTML('the <a href="' + cfg.url + '" target="_blank" rel="noopener">Company Access product page on Gumroad</a>') + '</div>';
 }
 function bodyForDisplay(id, pg){
   // Company Access: the introduction (everything before the first
@@ -1356,7 +1369,7 @@ var BUY_ROW = '<section aria-label="Paid products"><h2>Start for free, pay for d
   '<div class="pricecard"><h3>Concepts</h3><div class="price">$10 <small>one-time</small></div><p>The standalone concept pages: The Test, Boom Meter, Bloc Network, and more.</p><ul><li>The Test, Boom Meter, Bloc Network, and Memory Shortage</li><li>What would change the call</li><li>Tests with stated falsifiers</li></ul><a class="buybtn" href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">Unlock Concepts — $10</a></div>' +
   '<div class="pricecard"><h3>Spreadsheet data</h3><div class="price">$50 <small>one-time</small></div><p>The underlying company data file behind the graphs.</p><ul><li>Ten-company data export</li><li>For your own sorting and checks</li><li>All three products: $70 total</li></ul><a class="buybtn" href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">Get the spreadsheet data — $50</a></div>' +
   '</div><p class="small">Paid but cannot get in? Keep your Gumroad receipt and access code together — the code is entered with your email the first time, then email alone unlocks on any device.</p>' +
-  '<p class="small"><b>Support and refunds:</b> contact through Gumroad — reply to your Gumroad receipt, or use the product page you bought from (<a href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">Company Access</a>, <a href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">Concepts</a>, <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">Spreadsheet data</a>). That keeps your order attached to your message. Store: <a href="https://brendenren.gumroad.com" target="_blank" rel="noopener">brendenren.gumroad.com</a>.</p></section>';
+  refundHelpHTML('the product page you bought from — <a href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">Company Access</a>, <a href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">Concepts</a>, or <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">Spreadsheet data</a>') + '</section>';
 function escHtml(s){
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -1380,7 +1393,7 @@ function lockPanelHTML(id){
     '<p>Checkout on Gumroad. Your access code arrives with your receipt. Enter email + code once; after that, email alone unlocks on any device. The code is never spent.</p>' +
     '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get Concepts access — $10</a>' +
     lockFormHTML(sec) +
-    '<p class="small">Support and refunds: reply to your Gumroad receipt, or contact through the <a href="' + cfg.url + '" target="_blank" rel="noopener">Concepts product page on Gumroad</a>.</p></div>';
+    refundHelpHTML('the <a href="' + cfg.url + '" target="_blank" rel="noopener">Concepts product page on Gumroad</a>') + '</div>';
 }
 var ORDER = [
  ["Home",[["home","Monkey Pig Index"]]],
@@ -1429,10 +1442,10 @@ function render(){
     }
   }
   html += '<div class="foot">PROVEN = filing · REPORTED = secondary source' + ((typeof CD !== "undefined" && CD.co && CD.co[id]) ? '' : ' · n/r = not reported') + '. <a href="#/sources" data-page="sources">Sources and Labels</a>. Not trading advice.</div>';
-  if(id === 'home'){ html += '<div class="home-footer"><a href="https://brendenrennpage.github.io/about.html" target="_blank" rel="noopener">About the author</a><span class="hf-sep">·</span><a href="#/whitepaper" data-page="whitepaper">White paper</a><span class="hf-sep">·</span><a href="https://brendenren.gumroad.com" target="_blank" rel="noopener">Support / refunds via Gumroad</a><span class="hf-sep">·</span><span>Socials:</span><a href="https://www.youtube.com/@brendenrenn" target="_blank" rel="noopener">YouTube</a><span class="hf-sep">·</span><a href="https://www.facebook.com/profile.php?id=61596497837178" target="_blank" rel="noopener">Facebook</a><span class="hf-sep">·</span><a href="https://www.instagram.com/brendenrenn/" target="_blank" rel="noopener">Instagram</a><span class="hf-sep">·</span><a href="https://www.threads.net/@brendenrenn" target="_blank" rel="noopener">Threads</a></div>'; }
+  if(id === 'home'){ html += '<div class="home-footer"><a href="https://brendenrennpage.github.io/about.html" target="_blank" rel="noopener">About the author</a><span class="hf-sep">·</span><a href="#/whitepaper" data-page="whitepaper">White paper</a><span class="hf-sep">·</span><a href="https://gumroad.com/help/article/190-how-do-i-get-a-refund" target="_blank" rel="noopener">Support / refund help</a><span class="hf-sep">·</span><span>Socials:</span><a href="https://www.youtube.com/@brendenrenn" target="_blank" rel="noopener">YouTube</a><span class="hf-sep">·</span><a href="https://www.facebook.com/profile.php?id=61596497837178" target="_blank" rel="noopener">Facebook</a><span class="hf-sep">·</span><a href="https://www.instagram.com/brendenrenn/" target="_blank" rel="noopener">Instagram</a><span class="hf-sep">·</span><a href="https://www.threads.net/@brendenrenn" target="_blank" rel="noopener">Threads</a></div>'; }
   var el = document.getElementById('article'); el.innerHTML = html;
-  el.querySelectorAll('a[href*="gumroad.com/l/iswbmv"]').forEach(function(a){ if(companyUnlocked()){ a.textContent='Company Access: unlocked ✓'; a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); } });
-  el.querySelectorAll('a[href*="gumroad.com/l/vpnwv"]').forEach(function(a){ if(sectionUnlocked('concepts')){ a.textContent='Concepts: unlocked ✓'; a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); } });
+  el.querySelectorAll('a.buybtn[href*="gumroad.com/l/iswbmv"]').forEach(function(a){ if(companyUnlocked()){ a.textContent='Company Access: unlocked ✓'; a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); } });
+  el.querySelectorAll('a.buybtn[href*="gumroad.com/l/vpnwv"]').forEach(function(a){ if(sectionUnlocked('concepts')){ a.textContent='Concepts: unlocked ✓'; a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); } });
   if(window.innerWidth < 861){
     var ibEl = el.querySelector('.infobox'), firstPara = el.querySelector('p:not(.breadcrumb)');
     if(ibEl && firstPara && firstPara.nextSibling) el.insertBefore(ibEl, firstPara.nextSibling);
