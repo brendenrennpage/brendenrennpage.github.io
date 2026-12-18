@@ -257,6 +257,10 @@ body.charts-only table.data{display:none}
 .unlockbtn:hover{background:var(--green);border-color:var(--green)}
 .lockerr{display:none;color:var(--bad);font-size:.94rem;margin:.7rem 0 0}
 .lockerr.show{display:block}
+.lockform .lockfield{margin-bottom:.9rem}
+.locktoggle{display:block;margin-top:.9rem;padding:0;border:none;background:none;color:var(--green);font-family:var(--sans);font-size:.95rem;text-decoration:underline;cursor:pointer;text-align:left}
+.lockprivacy{color:var(--muted);font-size:.88rem;margin:.8rem 0 0}
+.unlockbtn:disabled{opacity:.55;cursor:wait}
 .figureform{margin-top:1.1rem;max-width:640px}
 .figureform label{display:block;font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:.9rem 0 .45rem}
 .figureform textarea{width:100%;padding:.6rem .8rem;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.5}
@@ -1026,7 +1030,17 @@ body:
    strictly separate: Company Access unlocks only the company-page
    subheadings (including each company's Concepts subheading), and
    Concepts unlocks only the standalone concept pages (The Test,
-   Boom Meter, Figure, and the rest). Neither key opens the other area. */
+   Boom Meter, Figure, and the rest). Neither key opens the other area.
+   Access ledger (Dec 17, 2026): first unlock is email + access code;
+   the code is checked against the hash above, then a record is
+   written to the Firestore access_records collection (project
+   monkey-pig-index). Privacy: the plain email is never stored or
+   queried. The document ID is SHA-256(email lowercase + ':' +
+   section), and the fields are only section, createdAt, revoked,
+   and emailHash (that same hash). Later, on any device, email-only
+   unlock recomputes the hash and GETs that one document, unlocking
+   only if revoked is false. No list query. The email itself is
+   never shown publicly. */
 var LOCK_SECTIONS = {
   companies: {
     hash: '315fb45c24286c3f07fba122d0012bbddbb4391dab93096cf9af108310e6d705',
@@ -1065,16 +1079,92 @@ function companyUnlocked(){
   // company's Concepts subheading. It does not unlock concept pages.
   return sectionUnlocked('companies');
 }
+var ACCESS_EMAIL_STORE = 'mpw-access-email';
+var ACCESS_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAMXkhfGufihx26wceijkFGnPYCl_DAUzI",
+  authDomain: "monkey-pig-index.firebaseapp.com",
+  projectId: "monkey-pig-index",
+  storageBucket: "monkey-pig-index.firebasestorage.app",
+  messagingSenderId: "559351817994",
+  appId: "1:559351817994:web:4d47c2dd30296e150abcf3"
+};
+var ACCESS_FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/' +
+  ACCESS_FIREBASE_CONFIG.projectId + '/databases/(default)/documents';
+var ACCESS_FIRESTORE_KEY = '?key=' + encodeURIComponent(ACCESS_FIREBASE_CONFIG.apiKey);
+function storedAccessEmail(){
+  try{ return localStorage.getItem(ACCESS_EMAIL_STORE) || ''; }catch(e){ return ''; }
+}
+function rememberAccessEmail(email){
+  try{ localStorage.setItem(ACCESS_EMAIL_STORE, email); }catch(e){}
+}
+function escAttr(s){
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function validAccessEmail(email){
+  return email.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+function lockFormHTML(sec){
+  return '<form class="lockform" id="lockForm" data-lock-section="' + sec + '" data-lock-mode="code">' +
+    '<div class="lockfield"><label for="lockEmail">Email</label>' +
+    '<div class="lockrow"><input id="lockEmail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="you@example.com" value="' + escAttr(storedAccessEmail()) + '" /></div></div>' +
+    '<div class="lockfield" id="lockCodeWrap"><label for="lockKey">Access code</label>' +
+    '<div class="lockrow"><input id="lockKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your access code" /></div></div>' +
+    '<div class="lockrow"><button class="unlockbtn" id="lockSubmit" type="submit">Unlock</button></div>' +
+    '<button class="locktoggle" id="lockModeToggle" type="button">Already unlocked? Enter email only</button>' +
+    '<p class="lockprivacy">First time: enter your email and access code, and we record that this email holds this access. Later, on any device, your email alone unlocks it. Your email is recorded on our server only as a one-way hash; the plain email is never stored there or shown publicly. This device remembers it to save typing.</p>' +
+    '<p class="lockerr" id="lockErr" role="alert"></p></form>';
+}
+function accessDocId(email, sec){
+  // Privacy: plain email never leaves the device as a stored/queried
+  // value. The ledger key is a one-way hash of email + section, so
+  // the same email in the other section is a different document.
+  return sha256Hex(email + ':' + sec);
+}
+function recordAccess(email, sec){
+  return accessDocId(email, sec).then(function(docId){
+    return fetch(ACCESS_FIRESTORE_BASE + '/access_records' + ACCESS_FIRESTORE_KEY +
+      '&documentId=' + encodeURIComponent(docId), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: {
+        section: { stringValue: sec },
+        createdAt: { timestampValue: new Date().toISOString() },
+        revoked: { booleanValue: false },
+        emailHash: { stringValue: docId }
+      } })
+    }).then(function(res){
+      // 409 = this email already has a record for this section.
+      // That is success for a first-unlock repeat, not an error.
+      if(res.status === 409) return { alreadyRecorded: true };
+      if(!res.ok) throw new Error('Firestore access record failed: ' + res.status);
+      return res.json();
+    });
+  });
+}
+function findAccessRecord(email, sec){
+  return accessDocId(email, sec).then(function(docId){
+    return fetch(ACCESS_FIRESTORE_BASE + '/access_records/' +
+      encodeURIComponent(docId) + ACCESS_FIRESTORE_KEY, {
+      method: 'GET'
+    }).then(function(res){
+      if(res.status === 404) return false;
+      if(!res.ok) throw new Error('Firestore access check failed: ' + res.status);
+      return res.json().then(function(doc){
+        var f = doc && doc.fields;
+        return !!(f && f.section && f.section.stringValue === sec &&
+          f.emailHash && f.emailHash.stringValue === docId &&
+          f.revoked && f.revoked.booleanValue === false);
+      });
+    });
+  });
+}
 function companyLockPanelHTML(){
   var cfg = LOCK_SECTIONS.companies;
   return '<div class="lockpanel"><h2>' + LOCK_SVG + 'These sections are locked</h2>' +
     '<p>Company Access ($10) unlocks the contents under every subheading on this page — spending, profitability, financial position, operations, guidance, biggest holders, stakes, Concepts (The Test and the buy/sell theories), notes and sources. The introduction and the tables and graphs above stay free. The separate Concepts key ($10) unlocks the standalone concept pages only; it does not unlock these subheadings.</p>' +
-    '<p>Buy once, paste your key, and the company pages stay unlocked on this device. The key is never spent.</p>' +
+    '<p>Buy once, enter your email and access code the first time, and Company Access is recorded to that email. After that, your email alone unlocks the company pages on any device. The code is never spent.</p>' +
     '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get Company Access — $10</a>' +
-    '<form class="lockform" id="lockForm" data-lock-section="companies"><label for="lockKey">Already have your key? Paste it here</label>' +
-    '<div class="lockrow"><input id="lockKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your access key" />' +
-    '<button class="unlockbtn" type="submit">Unlock</button></div>' +
-    '<p class="lockerr" id="lockErr" role="alert"></p></form></div>';
+    lockFormHTML('companies') + '</div>';
 }
 function bodyForDisplay(id, pg){
   // Company Access: the introduction (everything before the first
@@ -1188,12 +1278,9 @@ function lockPanelHTML(id){
   var cfg = LOCK_SECTIONS[sec];
   return '<div class="lockpanel"><h2>' + LOCK_SVG + 'This page is locked</h2>' +
     '<p>' + cfg.blurb + '</p>' +
-    '<p>Buy once, paste your key, and ' + cfg.name + ' stays unlocked on this device. The key is never spent. This Concepts key ($10) unlocks the standalone concept pages only. Company-page subheadings need the separate Company Access key ($10); company introductions and graphs are free.</p>' +
+    '<p>Buy once, enter your email and access code the first time, and Concepts access is recorded to that email. After that, your email alone unlocks ' + cfg.name + ' on any device. The code is never spent. This Concepts code ($10) unlocks the standalone concept pages only. Company-page subheadings need the separate Company Access code ($10); company introductions and graphs are free.</p>' +
     '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get the access token — $10</a>' +
-    '<form class="lockform" id="lockForm" data-lock-section="'+sec+'"><label for="lockKey">Already have your key? Paste it here</label>' +
-    '<div class="lockrow"><input id="lockKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your access key" />' +
-    '<button class="unlockbtn" type="submit">Unlock</button></div>' +
-    '<p class="lockerr" id="lockErr" role="alert"></p></form></div>';
+    lockFormHTML(sec) + '</div>';
 }
 var ORDER = [
  ["Home",[["home","Monkey Pig Index"]]],
@@ -1230,34 +1317,96 @@ function render(){
   var el = document.getElementById('article'); el.innerHTML = html;
   var lockForm = el.querySelector('#lockForm');
   if(lockForm){
+    var lockEmail = lockForm.querySelector('#lockEmail');
+    var lockKey = lockForm.querySelector('#lockKey');
+    var lockCodeWrap = lockForm.querySelector('#lockCodeWrap');
+    var lockToggle = lockForm.querySelector('#lockModeToggle');
+    var lockSubmit = lockForm.querySelector('#lockSubmit');
+    var lockErr = lockForm.querySelector('#lockErr');
+    var showLockErr = function(msg){
+      lockErr.textContent = msg;
+      lockErr.classList.add('show');
+    };
+    var clearLockErr = function(){
+      lockErr.textContent = '';
+      lockErr.classList.remove('show');
+    };
+    var finishUnlock = function(sec, email){
+      rememberAccessEmail(email);
+      try{ localStorage.setItem(LOCK_SECTIONS[sec].store, '1'); }catch(ex){}
+      buildSidebar();
+      render();
+      if(typeof enhance === 'function') enhance();
+    };
+    if(lockToggle){
+      lockToggle.addEventListener('click', function(){
+        var emailOnly = lockForm.getAttribute('data-lock-mode') !== 'email';
+        lockForm.setAttribute('data-lock-mode', emailOnly ? 'email' : 'code');
+        if(lockCodeWrap) lockCodeWrap.style.display = emailOnly ? 'none' : '';
+        lockToggle.textContent = emailOnly
+          ? 'Have an access code? Enter email + code'
+          : 'Already unlocked? Enter email only';
+        clearLockErr();
+        if(lockEmail) lockEmail.focus();
+      });
+    }
     lockForm.addEventListener('submit', function(e){
       e.preventDefault();
-      var input = document.getElementById('lockKey');
-      var err = document.getElementById('lockErr');
       var sec = lockForm.getAttribute('data-lock-section') || lockSectionOf(id) || 'concepts';
-      var entered = input.value.trim();
-      if(!entered){
-        err.textContent = 'Paste your key in first, then hit Unlock.';
-        err.classList.add('show');
-        input.focus();
+      var email = lockEmail ? lockEmail.value.trim().toLowerCase() : '';
+      var entered = lockKey ? lockKey.value.trim() : '';
+      var emailOnly = lockForm.getAttribute('data-lock-mode') === 'email';
+      clearLockErr();
+      if(!validAccessEmail(email)){
+        showLockErr('Enter a valid email address (200 characters or fewer).');
+        if(lockEmail) lockEmail.focus();
         return;
       }
+      if(emailOnly){
+        if(lockSubmit){ lockSubmit.disabled = true; lockSubmit.textContent = 'Checking…'; }
+        findAccessRecord(email, sec).then(function(found){
+          if(found){
+            finishUnlock(sec, email);
+          } else {
+            showLockErr(sec === 'companies'
+              ? 'No Company Access record for that email. Check the email, or use “Have an access code? Enter email + code” for your first unlock.'
+              : 'No Concepts access record for that email. Check the email, or use “Have an access code? Enter email + code” for your first unlock.');
+            if(lockEmail){ lockEmail.focus(); lockEmail.select(); }
+          }
+        }).catch(function(){
+          showLockErr('We could not check that email right now. Try again, or unlock with your email + access code.');
+        }).then(function(){
+          if(lockSubmit){ lockSubmit.disabled = false; lockSubmit.textContent = 'Unlock'; }
+        });
+        return;
+      }
+      if(!entered){
+        showLockErr('Paste your access code in first, then hit Unlock. Already unlocked before? Use “Already unlocked? Enter email only.”');
+        if(lockKey) lockKey.focus();
+        return;
+      }
+      if(lockSubmit){ lockSubmit.disabled = true; lockSubmit.textContent = 'Checking…'; }
       sha256Hex(entered).then(function(hex){
         if(hex === LOCK_SECTIONS[sec].hash){
-          try{ localStorage.setItem(LOCK_SECTIONS[sec].store, '1'); }catch(ex){}
-          buildSidebar();
-          render();
-          if(typeof enhance === 'function') enhance();
-        } else {
-          var otherSec = (sec === 'companies') ? 'concepts' : 'companies';
-          err.textContent = (hex === LOCK_SECTIONS[otherSec].hash)
-            ? (sec === 'companies'
-                ? 'That is the Concepts key — it unlocks the standalone concept pages only, not the company subheadings. Paste your Company Access key here.'
-                : 'That is the Company Access key — it unlocks the company subheadings only, not the standalone concept pages. Paste your Concepts key here.')
-            : 'That key didn’t work — check for typos (case-sensitive) and copy it exactly as Gumroad gave it.';
-          err.classList.add('show');
-          input.focus(); input.select();
+          // Correct code: record access to this email in the ledger,
+          // then unlock. If the ledger write fails (for example the
+          // network drops), still unlock this device — the buyer paid —
+          // and the code can be entered again later to record it.
+          return recordAccess(email, sec).catch(function(){ return null; })
+            .then(function(){ finishUnlock(sec, email); });
         }
+        var otherSec = (sec === 'companies') ? 'concepts' : 'companies';
+        showLockErr((hex === LOCK_SECTIONS[otherSec].hash)
+          ? (sec === 'companies'
+              ? 'That is the Concepts code — it unlocks the standalone concept pages only, not the company subheadings. Paste your Company Access code here.'
+              : 'That is the Company Access code — it unlocks the company subheadings only, not the standalone concept pages. Paste your Concepts code here.')
+          : 'That access code didn’t work — check for typos (case-sensitive) and copy it exactly as Gumroad gave it.');
+        if(lockKey){ lockKey.focus(); lockKey.select(); }
+        return null;
+      }).catch(function(){
+        showLockErr('Unlocking hit a problem — please try again.');
+      }).then(function(){
+        if(lockSubmit){ lockSubmit.disabled = false; lockSubmit.textContent = 'Unlock'; }
       });
     });
   }
