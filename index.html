@@ -257,6 +257,17 @@ body.charts-only table.data{display:none}
 .unlockbtn:hover{background:var(--green);border-color:var(--green)}
 .lockerr{display:none;color:var(--bad);font-size:.94rem;margin:.7rem 0 0}
 .lockerr.show{display:block}
+.figureform{margin-top:1.1rem;max-width:640px}
+.figureform label{display:block;font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:.9rem 0 .45rem}
+.figureform textarea{width:100%;padding:.6rem .8rem;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.5}
+.figureform textarea::placeholder{color:var(--faint)}
+.figureform textarea:focus{outline:1px solid var(--silver);outline-offset:0}
+.figureform .lockrow{margin-top:.9rem}
+.figure-status{display:none;color:var(--green);margin:.8rem 0 0}
+.figure-status.show{display:block}
+.figure-post{border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.1rem;margin:.9rem 0;max-width:720px}
+.figure-post p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.figure-post .small{margin-top:.6rem;color:var(--muted)}
 .sidebar a .lockicon{display:inline-block;vertical-align:-2px;margin-left:.45rem;color:var(--faint)}
 @media (max-width:560px){.buybtn{flex:1 1 100%;justify-content:center}.lockrow input{flex:1 1 100%}.unlockbtn{flex:1 1 100%}.topbar .brand{white-space:normal;min-width:0}}
 @media (max-width:860px){
@@ -395,7 +406,7 @@ table.data tr:hover td{background:rgba(255,255,255,.028)}
 <noscript><main><h1>Monkey Pig Index</h1><p>Ten companies, ranked by EBITA. The Monkey Pig Index — ten companies building AI and the data centers that run it, ranked by EBITA (roughly, operating profit). Built by Brenden Renn. Not trading advice; a research tool.</p><p><strong>Monkeys:</strong> Apple, Micron, Nvidia, Alphabet, TSMC. <strong>Pigs:</strong> Intel, Tesla, Microsoft, Verizon, AT&amp;T.</p><p>One question: does the spending earn its money back? <a href="https://brendenrennpage.github.io/about.html">About the author — Brenden Renn</a></p><figure><img src="/images/monkey-pig-index-backtest-chart.jpg" alt="Monkey Pig Index backtest chart by Brenden Renn: even spread versus algorithm 2017 to 2026" width="1200" height="630" loading="lazy" /><figcaption>Monkey Pig Index hypothetical backtest chart by Brenden Renn</figcaption></figure><figure><img src="/images/brenden-renn-monkey-pig-index-author.jpg" alt="Brenden Renn, author of the Monkey Pig Index" width="800" height="1068" loading="lazy" /><figcaption>Brenden Renn, author of the Monkey Pig Index</figcaption></figure></main></noscript>
 </div>
 <script>
-var TITLES = {home:"Monkey Pig Index",mpindex:"M&P Index",nvidia:"Nvidia",microsoft:"Microsoft",apple:"Apple",alphabet:"Alphabet",micron:"Micron",tsmc:"TSMC",verizon:"Verizon",att:"AT&T",tesla:"Tesla",intel:"Intel",brendentest:"The Brenden Test",boommeter:"The Boom Meter",notation:"The Notation",ownershipweb:"The Ownership Web",anthropic:"Anthropic",satellite:"Satellite Joint Venture",memory:"The Memory Shortage",gates:"The Tesla Three Gates",figuremethod:"Figure",berkshire:"Berkshire Hathaway",softbank:"SoftBank",brookfield:"Brookfield",blackrock:"BlackRock",ast:"AST SpaceMobile",marvell:"Marvell",openai:"OpenAI",mistral:"Mistral AI",verily:"Verily",figure:"Figure AI",watchlist:"Watchlist",sources:"Sources and Labels",whitepaper:"White Paper"};
+var TITLES = {home:"Monkey Pig Index",mpindex:"M&P Index",nvidia:"Nvidia",microsoft:"Microsoft",apple:"Apple",alphabet:"Alphabet",micron:"Micron",tsmc:"TSMC",verizon:"Verizon",att:"AT&T",tesla:"Tesla",intel:"Intel",brendentest:"The Test",boommeter:"The Boom Meter",notation:"Bloc Network",ownershipweb:"The Ownership Web",anthropic:"Anthropic",satellite:"Satellite Joint Venture",memory:"The Memory Shortage",gates:"The Tesla Three Gates",figuremethod:"Figure",berkshire:"Berkshire Hathaway",softbank:"SoftBank",brookfield:"Brookfield",blackrock:"BlackRock",ast:"AST SpaceMobile",marvell:"Marvell",openai:"OpenAI",mistral:"Mistral AI",verily:"Verily",figure:"Figure AI",watchlist:"Watchlist",sources:"Sources and Labels",whitepaper:"White Paper"};
 function wl(id,label){ return '<a href="#/'+id+'" data-page="'+id+'">'+(label||TITLES[id]||id)+'</a>'; }
 function ib(title, rows){ var h='<div class="infobox"><div class="ib-title">'+title+'</div><table>'; rows.forEach(function(r){ h+='<tr><th>'+r[0]+'</th><td>'+r[1]+'</td></tr>'; }); return h+'</table></div>'; }
 function finTable(rows){ var h='<table class="data"><tr><th>Year</th><th class="num">Revenue</th><th class="num">Free cash flow</th><th class="num">Cash &amp; investments</th><th class="num">Total debt</th></tr>'; rows.forEach(function(r){ h+='<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td></tr>'; }); return h+'</table>'; }
@@ -424,14 +435,14 @@ body:
 '<h2>At a glance</h2><ul>'+
 '<li>Combined trailing EBITA: about <b>$980.68 billion</b>. '+wl('nvidia')+' is #1 at $239.97B; '+wl('intel')+' is #10 at $2.66B.</li>'+
 '<li>Combined: assets <b>$4,266.2B</b> (2026; $1,450.6B in 2015, $2,161.6B in 2020) · revenue $2,096.58B · free cash flow $504.21B · cash &amp; short-term investments $696.00B · CapEx $345.12B · R&amp;D $195.45B (latest full year). <i>Fiscal years differ — not one calendar-year total.</i></li>'+
-'<li>The question: '+wl('brendentest','The Brenden Test')+' — “Does the spending earn its money back?”</li>'+
+'<li>The question: '+wl('brendentest','The Test')+' — “Does the spending earn its money back?”</li>'+
 '<li>'+wl('boommeter','The Boom Meter')+' (Nov 27, 2026): <b>14 of 14 suppliers overbooked</b>. “An indication the AI data center boom is coming to an end is backlog complaints are down.”</li></ul>'+
 '<h2>EBITA ranking — the ten compared</h2>'+
 '<svg viewBox="0 0 640 300" width="100%" role="img" aria-label="Bar chart of trailing EBITA for the ten companies, Nvidia highest at 240 billion dollars, Intel lowest at 2.7 billion" style="max-width:640px;display:block;margin:.6rem 0"><g font-size="12" fill="currentColor">'+
 [['Nvidia',239.97],['Microsoft',167.39],['Apple',162.96],['Alphabet',157.90],['Micron',99.34],['TSMC',90.73],['Verizon',32.45],['AT&T',23.81],['Tesla',3.47],['Intel',2.66]].map(function(r,i){var w=Math.max(4,r[1]/239.97*400);var y=8+i*29;return '<text x="0" y="'+(y+13)+'" width="80">'+r[0]+'</text><rect x="86" y="'+y+'" width="'+w+'" height="17" fill="#e9edf6" opacity="'+(i<5?0.9:0.55)+'"></rect><text x="'+(92+w)+'" y="'+(y+13)+'">$'+r[1].toFixed(2)+'B</text>';}).join('')+
 '</g></svg><p class="small">Trailing EBITA; periods per company page. Total $980.68B.</p>'
 };
-P.brendentest = { title:"The Brenden Test", cat:"Concepts", tag:"The decision rule for the whole index",
+P.brendentest = { title:"The Test", cat:"Concepts", tag:"The decision rule for the whole index",
 body:'<p>One question: <b>“Does the spending earn its money back?”</b> Revenue, profit, and cash back — or cash burned on hope.</p>'+
 '<h2>How the test works</h2><p>From filings, not headlines. Four checks:</p><ul>'+
 '<li>Cash CapEx vs operating cash flow. Spending above cash in = savings or debt fund the gap.</li>'+
@@ -439,7 +450,7 @@ body:'<p>One question: <b>“Does the spending earn its money back?”</b> Reven
 '<li>Utilisation and backlog — used, and committed to be paid for?</li>'+
 '<li>Debt and maturities — owed, and due when.</li></ul>'+
 '<h2>The cash-test scoreboard (filing-verified)</h2><p>'+wl('microsoft')+' passes — Sep 2026 quarter: operating cash flow $58.0B, cash CapEx $39.367B, free cash flow $18.633B <span class="label proven">PROVEN · 10-Q</span>. Example only: the test is CapEx against operating cash flow, from filings — Microsoft above is the worked example.</p>'+
-'<h2>The test in algebra</h2><p>In '+wl('notation','The Notation')+': <span class="notation">A(-b)</span> — A spent money buying into b. The edge closes only when b goes positive (pays back more than it cost). Never positive = <i>failed instantiation</i>.</p>'+
+'<h2>The test in algebra</h2><p>In '+wl('notation','Bloc Network')+': <span class="notation">A(-b)</span> — A spent money buying into b. The edge closes only when b goes positive (pays back more than it cost). Never positive = <i>failed instantiation</i>.</p>'+
 '<h2>The Microsoft version</h2><p>For '+wl('microsoft')+' (Brenden, Nov 2026): losing competitiveness = CapEx falling <i>and</i> Azure growth falling, together. CapEx alone could be Maia efficiency; growth decides. (Cash flow statement vs income statement.) Weaker once the AI market saturates.</p>'+
 '<p class="small">Each company page: the Concepts section — “The Test” and the buy/sell theories.</p>' };
 P.boommeter = { title:"The Boom Meter", cat:"Concepts", tag:"14 suppliers, one test · Nov 27, 2026",
@@ -475,14 +486,14 @@ body:'<p><b>The Boom Meter</b>: one test across 14 tracked suppliers; the readin
 ['14','Benchmark (BHE)','Hyperscaler distributor (EMS)','OVERBOOKED','AI-programs segment grew 71%','2026']].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td><b>'+r[3]+'</b></td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>';}).join('')+
 '</table>'+
 '<p class="small">Also in the ten: '+wl('nvidia')+', '+wl('tsmc','TSMC')+', and '+wl('micron')+'. Jabil: only watch flag (weakest total growth of the six EMS).</p>'+
-'<h2>How it connects to the ten</h2><p>The ten spend (see '+wl('brendentest','The Brenden Test')+'); the 14 receive it as orders. A falling meter = orders drying up before spending headlines. Early warning.</p>'+
-'<p><b>Dell works with five of the ten</b> — sells '+wl('nvidia','Nvidia')+'-GPU AI servers and RTX Spark desktops, Windows and Copilot+ PCs ('+wl('microsoft')+'), PCs and servers on '+wl('intel')+' chips, Chromebooks ('+wl('alphabet')+'), and buys memory and SSDs from '+wl('micron')+'. Under the Nov 27, 2026 rule (money between two public companies gets a tracker) the five flows qualify as edges; the form for supplier/customer flows is open (see '+wl('notation','The Notation')+'). No Dell ledger — supplier/customer, not ownership.</p>'+
+'<h2>How it connects to the ten</h2><p>The ten spend (see '+wl('brendentest','The Test')+'); the 14 receive it as orders. A falling meter = orders drying up before spending headlines. Early warning.</p>'+
+'<p><b>Dell works with five of the ten</b> — sells '+wl('nvidia','Nvidia')+'-GPU AI servers and RTX Spark desktops, Windows and Copilot+ PCs ('+wl('microsoft')+'), PCs and servers on '+wl('intel')+' chips, Chromebooks ('+wl('alphabet')+'), and buys memory and SSDs from '+wl('micron')+'. Under the Nov 27, 2026 rule (money between two public companies gets a tracker) the five flows qualify as edges; the form for supplier/customer flows is open (see '+wl('notation','Bloc Network')+'). No Dell ledger — supplier/customer, not ownership.</p>'+
 '<h2>How to re-check</h2><p>After each earnings, or on a new backlog/lead-time figure. Next: '+wl('micron')+' Dec 17, 2026; then Jan–Feb 2027 (TSMC ~Jan 21; Microsoft, Tesla, AT&amp;T ~Jan 27; Apple, Intel, Verizon ~Jan 28; Alphabet ~Feb 3; Nvidia ~Feb 23–24; Dell late Feb). A flip updates the table and score, with figure, date, source.</p>'+
 '<h2>History</h2><ul>'+
 '<li><b>Nov 27, 2026</b> — created, 10/10 overbooked.</li>'+
 '<li><b>Nov 27, 2026 (later)</b> — American-traded only; EMS in, SK Hynix/Samsung out. <b>14/14.</b> Jabil watch flag. Named <b>The Boom Meter</b> (Brenden’s pick).</li></ul>' };
-P.notation = { title:"The Notation", cat:"Concepts", tag:"Shorthand for the ownership web · Nov 19, 2026",
-body:'<p>Brenden’s shorthand for the ownership web (Nov 19, 2026) — every link a short term, the web as algebra.</p>'+
+P.notation = { title:"Bloc Network", cat:"Concepts", tag:"The ownership web in shorthand · Nov 19, 2026",
+body:'<p><b>Bloc Network</b> is Brenden’s shorthand for the ownership web (Nov 19, 2026) — every link a short term, the web as algebra.</p>'+
 '<h2>The three forms</h2><ul>'+
 '<li><span class="notation">A(b)</span> — b holds a piece of A. Cash <b>in</b>. <span class="notation">AAPL(BRK)</span> = '+wl('berkshire','Berkshire Hathaway')+' owns '+wl('apple','Apple')+' shares.</li>'+
 '<li><span class="notation">A(-b)</span> — A spent money buying into b. Cash <b>out</b>. <span class="notation">GOOGL(-ANT)</span> = '+wl('alphabet','Alphabet')+' bought into '+wl('anthropic')+'. Closes only when b goes positive; otherwise a failed instantiation.</li>'+
@@ -495,15 +506,15 @@ body:'<p>Brenden’s shorthand for the ownership web (Nov 19, 2026) — every li
 '<li>Open: does <span class="notation">A(b)</span> ever close? Defined only for <span class="notation">A(-b)</span>. Brenden: “I don’t know yet.”</li></ul>'+
 '<h2>The count</h2><p><b>123 edges:</b> 54 cash-in <span class="notation">A(b)</span>, 68 cash-out <span class="notation">A(-b)</span>, and 1 curly-brace <span class="notation">INTC{NVDA}</span>. 125 → 123 under the no-edge-until-named rule (Apple Gui’an; Alphabet $20B unnamed derivative).</p>' };
 P.ownershipweb = { title:"The Ownership Web", cat:"Concepts", tag:"123 links, three kinds",
-body:'<p><b>123 links</b> — who owns a piece of whom, and which way the money flows — in '+wl('notation','The Notation')+'.</p>'+
-'<p>The web is '+wl('brendentest','The Brenden Test')+' in picture form. Cash out pays off only if the partner ends up worth more than the ten paid.</p>'+
+body:'<p><b>123 links</b> — who owns a piece of whom, and which way the money flows — in '+wl('notation','Bloc Network')+'.</p>'+
+'<p>The web is '+wl('brendentest','The Test')+' in picture form. Cash out pays off only if the partner ends up worth more than the ten paid.</p>'+
 '<p>Mostly money out: 68 cash-out, 54 cash-in, 1 index-holds-index.</p>'+
 '<h2>How to read it</h2><ul>'+
 '<li><span class="notation">A(b)</span> — cash in. <span class="notation">AAPL(BRK)</span>, '+wl('berkshire','Berkshire Hathaway')+' owns '+wl('apple','Apple')+'.</li>'+
 '<li><span class="notation">A(-b)</span> — cash out. <span class="notation">GOOGL(-ANT)</span>, '+wl('alphabet','Alphabet')+' bought into '+wl('anthropic')+'.</li>'+
 '<li><span class="notation">A{B}</span> — index holds index, only one: <span class="notation">INTC{NVDA}</span>: '+wl('nvidia','Nvidia')+' holds 161.1M '+wl('intel','Intel')+' shares.</li></ul>'+
 '<h2>The bridges</h2><p>'+wl('anthropic','Anthropic')+' connects five — Alphabet, Nvidia, Microsoft, Micron, TSMC. '+wl('blackrock','BlackRock')+' holds all ten — every pair. One partner moving touches several of the ten at once.</p>'+
-'<p class="small">Links, not dollars ($500M or $30B each). Breakdown in the panel. Records Nov 12–20, 2026. See '+wl('notation','The Notation')+' for the rules.</p>' };
+'<p class="small">Links, not dollars ($500M or $30B each). Breakdown in the panel. Records Nov 12–20, 2026. See '+wl('notation','Bloc Network')+' for the rules.</p>' };
 P.anthropic = { title:"Anthropic", cat:"Concepts", tag:"Five of the ten bought in",
 body:'<p>Anthropic (Claude) — the web’s biggest shared asset. Five of the ten bought in.</p>'+
 '<h2>The $26B placement</h2><p>Pre-IPO: $26B of Class N shares, private placement, seven buyers. Five of the ten: '+wl('alphabet')+' $10B, '+wl('nvidia')+' $10B, '+wl('micron')+' $1B, '+wl('microsoft')+' $1B, '+wl('tsmc','TSMC')+' $500M (amounts <span class="label reported">REPORTED</span>; participation <span class="label proven">PROVEN</span>). Also AMD $2.5B, Broadcom $1B (outside the ten). Alphabet also holds ~14% from earlier <span class="label proven">PROVEN</span>. Its separate Apr 2026 $10B (Series H) is <b>UNRECONCILED</b> — may overlap; never add the figures.</p>'+
@@ -514,12 +525,25 @@ body:
 '<h2>What it is</h2><p>'+wl('att','AT&T')+', '+wl('verizon')+', and T-Mobile — satellite joint venture to end dead zones: direct-to-device coverage where towers don’t reach, plus backup when the ground network fails. Agreement in principle May 14, 2026; definitive Oct 1, 2026 <span class="label proven">PROVEN</span>.</p>'+
 '<h2>Who’s in charge</h2><p>Interim CEO <b>Paul Roth</b> (ex-AT&T/Cingular). Still unnamed — no permanent chief, no launch date.</p>'+
 '<h2>How it works</h2><p>Owns no satellites. Pools the three carriers’ spectrum, buys coverage. Towers primary; satellites fill gaps. '+wl('att','AT&T')+'’s partner: '+wl('ast','AST SpaceMobile')+'; '+wl('verizon')+': AST SpaceMobile and Skylo. T-Mobile has a separate partner outside the venture. Three carriers teaming up so no one satellite company owns the game.</p>'+
-'<h2>In the notation</h2><p>Three-way placeholder until named, then written once (Nov 20, 2026). No two-way term — it would hide T-Mobile. T-Mobile qualifies for a partner ledger; not built yet.</p>' };
-P.memory = { title:"The Memory Shortage", cat:"Concepts", tag:"Supply-side test · Nov 5, 2026",
-body:'<p>Memory (DRAM, NAND, HBM) short since COVID; prices rose first. Theory (Nov 5, 2026): prices drop only when supply fixes it — more capacity, more output. Demand breaking does <b>not</b> count.</p>'+
-'<h2>The test</h2><p>Test (Brenden, Nov 17, 2026): '+wl('micron')+' inventory up and steady for two quarters — up because it is making more, not because nobody buys. Assets up alone is <b>not</b> the trigger (a fab under construction puts nothing on the shelf). Supply must actually arrive. <b>Trigger still OPEN.</b></p>'+
-'<h2>Two timelines</h2><p>(Brenden, Nov 12, 2026) COVID shortage 2020, peak 2021, nearshoring from 2022 — fabs take 5–8 years. AI buildout triggered separately, end-2022; money jumped Q1 2024. An AI data center is what’s inside (GPUs, accelerators, HBM), not the building.</p>'+
-'<h2>Who’s on which side</h2><p>'+wl('micron')+' sells memory — shortage lifts it. '+wl('apple')+' buys memory — shortage squeezes its margins. Opposite sides, same shortage.</p>' };
+'<h2>In Bloc Network</h2><p>Three-way placeholder until named, then written once (Nov 20, 2026). No two-way term — it would hide T-Mobile. T-Mobile qualifies for a partner ledger; not built yet.</p>' };
+P.memory = { title:"The Memory Shortage", cat:"Concepts", tag:"Supply-side test · Updated Dec 17, 2026",
+body:'<p>Memory is the scratch pad a chip uses while it works. <b>DRAM</b> (dynamic random-access memory) is the main working memory in servers, PCs, and phones. <b>NAND</b> is storage memory, the kind in solid-state drives. <b>HBM</b> (high-bandwidth memory) is DRAM stacked beside an AI processor so data can move very fast. Memory has been short since COVID, and prices rose first.</p>'+
+'<p>The theory (Nov 5, 2026): prices fall when supply fixes the shortage — more capacity, meaning more memory actually made and shipped. Demand breaking, meaning buyers disappearing, does <b>not</b> count as a supply fix.</p>'+
+'<h2>The test</h2><p>Test (Brenden, Nov 17, 2026): '+wl('micron')+' inventory — memory held for sale, as reported in filings — rises and holds steady for two quarters because Micron is making more, not because nobody is buying. Assets rising alone is <b>not</b> the trigger: a fab (a chip factory) under construction puts nothing on the shelf. Supply must actually arrive.</p>'+
+'<h2>Dec 17, 2026: the supply-ramping signal fired</h2><p>Micron reported its fiscal first quarter of 2027, ended Dec 3, 2026, on Dec 17. This was quarter two of the test, and the locked rule fired: <b>supply ramping</b>, meaning output is rising enough for the shelf to fill while customers are still buying hard. That is the first crack in the shortage, not proof the shortage is over.</p>'+
+'<table class="data"><tr><th>Measure</th><th class="num">Reported</th><th>What it means</th></tr>'+
+'<tr><td>Revenue (sales)</td><td class="num">$63.61B</td><td>Up from $54.23B the prior quarter and $13.64B a year earlier. Customers were still buying.</td></tr>'+
+'<tr><td>Inventory</td><td class="num">$10.993B</td><td>Up about 6% from the record $10.372B in quarter one. Second straight quarter up and steady, so the test fired.</td></tr>'+
+'<tr><td>Inventory cover</td><td class="num">About 118 days</td><td>Cover means how long the shelf would last at the current selling pace. It fell from about 141.5 days because sales grew faster than inventory: fuller in dollars, leaner next to demand.</td></tr>'+
+'<tr><td>DRAM share of sales</td><td class="num">73%</td><td>DRAM is still the main business, not a side line.</td></tr>'+
+'<tr><td>HBM for calendar 2027</td><td class="num">Sold out</td><td>Pricing and volumes are set for 2027. The tightest AI memory is still spoken for.</td></tr></table>'+
+'<p>Read together: more memory is arriving, and it is still not enough to make HBM easy to get. Supply is ramping; scarcity has not ended.</p>'+
+'<h2>Apple locked up future supply</h2><p>On Dec 16, 2026, '+wl('apple')+' committed about <b>$8.5 billion</b> to buy <b>LPDDR5X</b> memory from Micron’s Manassas, Virginia plant. LPDDR5X (Low Power Double Data Rate 5X) is low-power DRAM, the scratch-pad memory used beside a phone chip. The memory is for Apple’s in-house 5G cellular modems — a modem is the chip that talks to the cell network; it is not the antenna, and it is not the memory. Production starts in 2028 and runs beyond 2030, and Micron is investing more than $1 billion expanding Manassas. This is a purchase commitment over future years, not inventory sitting on a shelf today, so it does not change the Dec 17 test verdict. <a href="https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/" target="_blank" rel="noopener">Apple Newsroom</a></p>'+
+'<h2>Buybacks: permission, not purchases</h2><p>A buyback is a company repurchasing its own shares. Micron’s board added <b>$36 billion</b> to its buyback authorization on Dec 17. An authorization is permission to buy, not money already spent: Micron spent <b>zero dollars</b> on buybacks in the quarter. Watch for the first actual buyback dollars separately from the headline authorization.</p>'+
+'<h2>Two timelines</h2><p>(Brenden, Nov 12, 2026) COVID shortage 2020, peak 2021, nearshoring from 2022 — fabs take 5–8 years to build. The AI buildout triggered separately at the end of 2022; money jumped in Q1 2024. An AI data center is what is inside — GPUs (graphics processing units, the AI processors), accelerators, and HBM — not just the building.</p>'+
+'<h2>Who is on which side</h2><p>'+wl('micron')+' sells memory, so a shortage lifts it. '+wl('apple')+' buys memory, so a shortage squeezes its margins (margin means the share of each sales dollar left after direct costs). Opposite sides, same shortage — which is why Apple locking up supply through beyond 2030 matters.</p>'+
+'<h2>What to watch next</h2><ul><li>Inventory next quarter: still up or steady while revenue grows would strengthen the supply-ramping read; a hard drop would say the shortage still stands.</li><li>HBM availability: sold out for 2027 is the scarcity marker to beat.</li><li>First buyback dollars actually spent, not authorization headlines.</li></ul>'+
+'<p class="small">Sources: Micron fiscal Q1 2027 results release and prepared remarks, Dec 17, 2026 (quarter ended Dec 3, 2026); <a href="https://www.wsj.com/business/earnings/micron-revenue-growth-soars-buyback-authorization-boosted-by-36-bill-a03d785e" target="_blank" rel="noopener">Wall Street Journal</a> report of the print and the $36B authorization; Apple Newsroom, Dec 16, 2026, for the LPDDR5X commitment. Inventory cover is this wiki’s arithmetic from the reported figures.</p>' };
 P.gates = { title:"The Tesla Three Gates", cat:"Concepts", tag:"Brenden’s Tesla theory · Nov 6, 2026",
 body:'<p>Theory for '+wl('tesla')+' (Nov 6, 2026). Three gates, each bigger. Assumes the memory bottleneck holds Tesla’s price back (<span class="label unv">UNVERIFIED</span>). “Storonsky-gated” — for Nik Storonsky, trader who runs a company like a trader.</p>'+
 '<h2>Gate 1 — NVIDIA escape (May 2027)</h2><p>Tesla designs its own SRAM (fast memory built into chips) — escapes depending on '+wl('nvidia','Nvidia')+'. Personal theory marker: an SRAM-design headline, Tesla–Nvidia pair. Not a signal for anyone else.</p>'+
@@ -527,7 +551,14 @@ body:'<p>Theory for '+wl('tesla')+' (Nov 6, 2026). Three gates, each bigger. Ass
 '<h2>Gate 3 — Optimus deployment</h2><p><i>First outside-company deliveries planned end 2027, at volume after Q3 2028.</i> Optimus ships to consumers with Tesla SRAM inside: Brenden’s personal sell theory — the sole exception to “just hold.” Not a signal for anyone else. (Nov 17, 2026: leg work done, story realized.)</p>'+
 '<h2>Related watch</h2><p>'+wl('tesla')+' deal: '+wl('micron')+' — flag early, before Wall Street prices it in. (None announced; a Nov 3 feed claim was corrected Nov 4.)</p>' };
 P.figuremethod = { title:"Figure", cat:"Concepts", tag:"Pinned Dec 15, 2026 · hypothetical backtest",
-body:'<p>Ten companies. Filing numbers in. One picture out.</p>'+
+body:'<p><b>Figure is the name of the best by test theory we were able to devise by testing investment ratios based on historical returns from 01/17 to 12/26.</b></p>'+
+'<p>We are pressure testing historical data to find portfolio ratios that beat even split. Submit your best idea here.</p>'+
+'<h2>What Figure is</h2>'+
+'<p>Figure is not a stock pick and it is not a promise. It is a ratio theory: a rule for deciding what share of each new pot of money goes to each of the ten Monkey Pig companies, instead of giving every company the same share. A <b>portfolio ratio</b> is that share — for example, 10% of the money to one company and 2% to another. <b>Even split</b> (also called even spread or flat spread on this wiki) means the same dollars into each of the ten, every time. Even split is the opponent Figure has to beat, because even split is simple, hard to argue with, and already did very well in this test.</p>'+
+'<p>Figure earned its name the hard way: it is the strongest result that came out of testing ratio after ratio against ten years of historical returns. Other theories were tested and lost. Some lost to even split. Figure is the one left standing at the top of that test — pinned on Dec 15, 2026 so it can be watched honestly from here, not quietly swapped for whatever looks best next.</p>'+
+'<h2>The test, 01/17 to 12/26</h2>'+
+'<p>The historical test ran on quarterly buys from <b>Q1 2017 through Q4 2026</b> — 40 buys in all — and the result was valued at the <b>Dec 11, 2026</b> close. That is the 01/17 to 12/26 window in the definition above. Each side of the test put in the same money on the same schedule: <b>$20,000 a quarter, $800,000 in total</b>. The only difference was the ratio — how each $20,000 was divided among the ten companies.</p>'+
+'<p>Even split turned that $800,000 into <b>$4.25 million, +431%</b>. Figure turned the same $800,000, on the same dates, into <b>$6.96 million, +770%</b>. Same ten companies, same money in, same finish line. The gap between those two bars is the whole argument for Figure — and the whole reason the ratio matters more than most people think.</p>'+
 '<div class="vizpanel"><h2>$800,000 in — $20,000 a quarter, 2017–2026</h2>'+
 '<svg viewBox="0 0 720 300" width="100%" role="img" aria-label="Even spread $4.25 million plus 431 percent versus Figure $6.96 million plus 770 percent" style="display:block;max-width:720px">'+
 '<text x="0" y="28" fill="#fff" font-size="20" font-weight="600">Even spread</text>'+
@@ -537,9 +568,20 @@ body:'<p>Ten companies. Filing numbers in. One picture out.</p>'+
 '<rect x="0" y="162" width="600" height="44" fill="#35e035"></rect>'+
 '<text x="0" y="248" fill="#35e035" font-size="26" font-weight="700">$6.96M&nbsp;&nbsp;+770%</text>'+
 '<text x="0" y="286" fill="#a3adc2" font-size="15">Both bars on the same scale.</text></svg>'+
-'<p class="viznote">Hypothetical backtest on historical prices, 2017–2026: $800,000 contributed in quarterly installments, valued Dec 11, 2026.</p></div>'+
-'<p><b>Ingredients:</b> sales, building spend, and wear on equipment — from filings. The rule itself stays in the kitchen: this page shows the window, not the recipe.</p>'+
-'<p><b>The risk in the picture:</b> two companies took most of the money. A result this concentrated can swing hard the other way. Past hypothetical result, not a promise.</p>' };
+'<p class="viznote">Hypothetical backtest on historical prices, 01/17 to 12/26: 40 quarterly buys, Q1 2017 through Q4 2026, $800,000 contributed, valued at the Dec 11, 2026 close. Hypothetical — no real money was invested this way.</p></div>'+
+'<h2>What Figure does not prove</h2>'+
+'<p>Read this part before the +770% goes to your head. Figure was <b>found by searching historical data</b>, not written down first and then confirmed by it. That matters: a rule found by searching the past can be partly fitted to that past, the way a key cut for one lock may not open the next door. The next ten years are a different lock. Figure has not been proven on them, and nobody honest can say it has.</p>'+
+'<p>So Figure is best understood as the current champion of a historical pressure test, with its caveats attached — not as a guarantee, not as trading advice, and not as proof the next decade repeats the last one. The test that matters now is the live one: does the pinned theory keep beating even split on money put in after Dec 2026, when nobody gets to peek at the answer first?</p>'+
+'<p>Think your ratio can beat even split — or beat Figure? That is exactly what the form below is for. State which companies get what share of the money, why, and what result would prove your idea wrong. A theory with no way to fail is not a theory.</p>'+
+'<h2>Submit your best idea</h2><p>Got a ratio, a rule, or a theory that beats even split? Put it here with your email.</p>'+
+'<form class="figureform" id="figureForm"><label for="figureEmail">Your email</label>'+
+'<div class="lockrow"><input id="figureEmail" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@example.com" /></div>'+
+'<label for="figureTheory">Your theory</label>'+
+'<textarea id="figureTheory" name="theory" rows="6" required maxlength="2000" placeholder="Which companies get what share of the money, and why? What would prove it wrong?"></textarea>'+
+'<div class="lockrow"><button class="unlockbtn" type="submit">Submit theory</button></div>'+
+'<p class="figure-status" id="figureStatus" role="status" aria-live="polite"></p>'+
+'<p class="small">Your email is stored with your submission so we can contact you; it is never shown publicly. Your theory appears below after approval.</p></form>'+
+'<h2>Submitted theories</h2><div id="figurePosts"><p class="small">Loading submitted theories…</p></div>' };
 
 </script>
 <script>
@@ -700,7 +742,7 @@ body:'<p><b>Alphabet</b> is the parent company of Google. Its businesses include
 '<li><div class="sl-main"><span class="sl-name">Subsea cables</span><div class="sl-detail">16 part-owned cables · Counts <span class="label reported">REPORTED</span></div></div><span class="sl-amt">% n/r each</span></li>'+
 '</ul>'+
 '<p class="stakes-note"><b>Plus:</b> 24 further Q3 13F positions — none is an M&amp;P name, none is shared with another of the ten.<br><b>On the '+wl('watchlist')+':</b> the $20B unnamed derivative.</p>'+
-'<h2>Concepts</h2><h3>The Test</h3><p>Alphabet is a growth company — the CapEx surge is growth investment, debt-funded at the margin while free cash flow is negative. The sell test is whether the growth arrives (Cloud revenue, backlog converting to cash) or slows. Track data-center buildouts site by site alongside the balance sheet. ChatGPT/'+wl('openai','OpenAI')+' is the biggest threat — AI becoming the new “just google it.” Search is the cash cow funding the buildout; if ChatGPT bites, it bites there first. But Brenden’s ruling (Nov 17, 2026): falling Search revenue is <b>not</b> a sell theory. Watch it, don’t trade on it. The sell test stays Cloud revenue. See '+wl('brendentest','The Brenden Test')+'.</p>'+
+'<h2>Concepts</h2><h3>The Test</h3><p>Alphabet is a growth company — the CapEx surge is growth investment, debt-funded at the margin while free cash flow is negative. The sell test is whether the growth arrives (Cloud revenue, backlog converting to cash) or slows. Track data-center buildouts site by site alongside the balance sheet. ChatGPT/'+wl('openai','OpenAI')+' is the biggest threat — AI becoming the new “just google it.” Search is the cash cow funding the buildout; if ChatGPT bites, it bites there first. But Brenden’s ruling (Nov 17, 2026): falling Search revenue is <b>not</b> a sell theory. Watch it, don’t trade on it. The sell test stays Cloud revenue. See '+wl('brendentest','The Test')+'.</p>'+
 '<h3>Buy sell theories</h3><p>Personal theories, tracked against filings. Alphabet is a growth company, so the data-center spending is growth investment. Sell test: does growth arrive (Cloud revenue, backlog → cash) or slow?</p>'+
 '<h2>Notes, Risks, and Sources</h2><ul><li>Debt definition conflict: one source shows FY2025 long-term debt of $59.29B, not $46.55B — do not merge series without checking leases and current portion.</li><li>Q3 2026 figures are from the earnings release; check the 10-Q for the filed figures.</li></ul>' };
 
@@ -726,8 +768,8 @@ body:'<p><b>Micron</b> designs and manufactures memory and storage products, inc
 '<div class="stakes-grid"><div class="stake-card"><div class="stake-name">'+wl('anthropic')+'</div><div class="stake-amount">$1B</div><div class="stake-detail">In the $26B placement <span class="label reported">REPORTED</span><br>Plus a Series H strategic investment — amount n/r (existence <span class="label proven">PROVEN</span>)</div></div>'+
 '<div class="stake-card"><div class="stake-name">Joint ventures</div><div class="stake-amount">0</div><div class="stake-detail">No JVs <span class="label proven">PROVEN</span></div></div></div>'+
 '<p class="stakes-note"><b>Pending, not live:</b> GlobalWafers convertibles (up to $500M) — see the '+wl('watchlist')+'.</p>'+
-'<h2>Concepts</h2><h3>The Test</h3><p>'+wl('memory','The Memory Shortage')+' test: Micron’s inventory assets going up and staying steady for two quarters — inventory up because Micron is making more, not because nobody is buying. Assets going up alone is <b>not</b> the trigger — a fab under construction doesn’t put memory on the shelf. The trigger needs supply actually arriving. <b>The trigger is still OPEN.</b></p>'+
-'<h3>Buy sell theories</h3><p>Personal theories, tracked against filings.</p><ul><li><b>Memory shortage:</b> memory prices stay high while supply is short and fall when supply is fixed. The trigger is a supply-side fix, tested by inventory — memory held for sale, as reported in filings — rising and holding steady for two quarters because Micron is making more, not because buyers vanished. Quarter one was a record $10.372B. Quarter two is reported Dec 17, 2026.</li><li><b>Key project:</b> HBM4 (the newest high-bandwidth memory, stacked memory used with AI processors) and the New York fab campus at Clay.</li><li><b>Buyback window:</b> a buyback is a company repurchasing its own shares. The CHIPS Act ban on Micron buybacks expired Dec 9, 2026. Authorization stands at $35.16B; no buybacks have been announced.</li><li><b>In development:</b> a weight-based strategy for Micron tied to inventory totals. The formula is not final and no exact rule is published here.</li><li><b>Shortage position:</b> shortage year — revenue more than tripled in FY2026. Micron sells memory, the opposite side from '+wl('apple')+', which buys it.</li></ul>'+
+'<h2>Concepts</h2><h3>The Test</h3><p>'+wl('memory','The Memory Shortage')+' test: Micron’s inventory assets going up and staying steady for two quarters — inventory up because Micron is making more, not because nobody is buying. Assets going up alone is <b>not</b> the trigger — a fab under construction doesn’t put memory on the shelf. The trigger needs supply actually arriving. <b>Dec 17, 2026: quarter two fired the supply-ramping signal</b> — inventory $10.993B, up from $10.372B, while revenue grew to $63.61B. First crack, not shortage over; see '+wl('memory','The Memory Shortage')+'.</p>'+
+'<h3>Buy sell theories</h3><p>Personal theories, tracked against filings.</p><ul><li><b>Memory shortage:</b> memory prices stay high while supply is short and fall when supply is fixed. The trigger is a supply-side fix, tested by inventory — memory held for sale, as reported in filings — rising and holding steady for two quarters because Micron is making more, not because buyers vanished. Quarter one was a record $10.372B. Quarter two, reported Dec 17, 2026, was $10.993B with revenue of $63.61B — the supply-ramping signal fired.</li><li><b>Key project:</b> HBM4 (the newest high-bandwidth memory, stacked memory used with AI processors) and the New York fab campus at Clay.</li><li><b>Buyback window:</b> a buyback is a company repurchasing its own shares. The CHIPS Act ban on Micron buybacks expired Dec 9, 2026. The board added $36B to the authorization on Dec 17, 2026; buyback dollars actually spent in the quarter were zero. Authorization is permission, not purchases.</li><li><b>In development:</b> a weight-based strategy for Micron tied to inventory totals. The formula is not final and no exact rule is published here.</li><li><b>Shortage position:</b> shortage year — revenue more than tripled in FY2026. Micron sells memory, the opposite side from '+wl('apple')+', which buys it.</li></ul>'+
 '<h2>Notes, Risks, and Sources</h2><ul><li>FY2026 revenue $133.19B, up 256% from $37.38B. Free cash flow: $58.96B GAAP ($62.31B adjusted) — definitions differ; the GAAP figure is used here.</li><li>Micron’s Q1 FY2027 guide: revenue $61.5B ±$1.5B, non-GAAP EPS $38.15 ±$1.00 (Form 8-K, Sep 30, 2026). Next earnings: Dec 17, 2026.</li></ul>' };
 
 P.tsmc = { title:"TSMC", cat:"Companies", tag:"Taiwan Semiconductor Manufacturing Company · TSM · Monkey · EBITA rank #6 · Data as of Dec 14, 2026 ranking; period ends as shown",
@@ -852,7 +894,7 @@ body:'<p><b>Tesla</b> designs and manufactures electric vehicles and energy prod
 '<h2>Assets Year-on-Year</h2><p>FY2025 total assets up 12.9% on the year. Growth every year, but decelerating: +52.0% (2020), +19.1% (2021), +32.5% (2022), +29.5% (2023), +14.5% (2024), +12.9% (2025).</p>'+
 '<h2>Biggest holders</h2><p>Five biggest holders, Q3 2026 vs 2020 <span class="label proven">PROVEN · SEC 13F; split-adjusted</span>. 1. '+wl('blackrock','BlackRock')+' 214.2M vs 150.2M. 2. Vanguard Capital Mgmt 184.7M vs 173.4M. 3. State Street 118.8M vs 88.7M. 4. Geode 69.9M vs 34.7M. 5. Invesco 58.0M vs 3.4M. Vanguard split Jan 2026: 2020–2025 combined, 2026 Capital Mgmt only — drop isn’t selling. The spreadsheet’s Section 13 shows slightly lower Q2-basis figures (BlackRock 214,123,129; Vanguard 184,023,551; State Street 117,456,756; Geode 68,910,000; Invesco 55,464,442); the Q3 figures above are the newer counts.</p>'+
 '<h2>Stakes It Holds</h2>'+
-'<div class="stakes-empty"><span class="big">None — 0 stakes</span><p><b>0 in the notation · 0 joint ventures</b> <span class="label proven">PROVEN</span></p></div>'+
+'<div class="stakes-empty"><span class="big">None — 0 stakes</span><p><b>0 in Bloc Network · 0 joint ventures</b> <span class="label proven">PROVEN</span></p></div>'+
 '<p class="stakes-note"><b>On the '+wl('watchlist')+':</b> a $1.95B stock acquisition of an unnamed hardware company. The target is not named, so no edge can be written until it is.</p>'+
 '<h2>Concepts</h2><h3>The Test</h3><p>See '+wl('gates','The Tesla Three Gates')+' for the full theory. In short: three gates, each with a bigger expected rise than the last, gated on whether Tesla’s leadership runs the company like a trader (the “Storonsky gate”). Gate 1 — SRAM design, May 2027 (the “NVIDIA escape”: Tesla designs its own memory so it no longer depends on '+wl('nvidia','Nvidia')+'). Gate 2 — Terafab volume, Q3 2028 (Tesla finds a way to make its own SRAM at scale). Gate 3 — Optimus deployment (SRAM in consumer products; first outside-company Optimus deliveries planned end 2027, at volume after Q3 2028). Brenden’s personal sell theory on Optimus release — the one exception to the “just hold” motto, Tesla only, and not a signal for anyone else. His rationale (Nov 17, 2026): once Optimus is shipping to consumers, most of the leg work is already done — the story is realized. Assumption <span class="label unv">UNVERIFIED</span>: the memory bottleneck is what is holding Tesla’s price back. Standing watch: if Tesla makes a deal with '+wl('micron')+', flag it early, before Wall Street prices it in. (A Nov 3 feed claim of a Micron–Tesla allocation deal was corrected Nov 4 — not a live deal.)</p>'+
 '<h3>Buy sell theories</h3><p>Personal theories, tracked against filings. Tesla’s two bets beyond electric cars are Optimus robots and its own chips. Terafab (Grimes County, Texas; $16.8B first phase, Aug 6, 2026) would make its own SRAM, ending dependence on '+wl('nvidia')+'. Cortex 1 and 2 (Giga Texas) train its AI. Tesla is the only index company with a personal sell theory: Brenden’s theory is to sell when Optimus ships to consumers — not a signal for anyone else. See '+wl('gates','The Tesla Three Gates')+'.</p>'+
@@ -924,7 +966,7 @@ P.figure = { title:"Figure AI", cat:"Shared assets", tag:"Shared asset · held b
 infobox: ib("Figure AI", [["Type","Shared asset"],["Held by", wl('microsoft','Microsoft')+" · "+wl('nvidia','Nvidia')+" · "+wl('intel','Intel')+" (via Intel Capital)"],["Status","REPORTED"]]),
 body:'<p><b>Figure AI</b> — private humanoid robotics. '+wl('microsoft')+', '+wl('nvidia')+', Intel Capital — equity in parallel; <b>not</b> a joint venture. '+wl('brookfield')+' and T-Mobile also reported <span class="label reported">REPORTED</span>.</p><h2>The legs</h2><p><span class="label reported">REPORTED</span>; amounts and % n/r.</p><ul><li>'+wl('microsoft')+': Series B.</li><li>'+wl('nvidia')+': Series B + C.</li><li>'+wl('intel')+' (Intel Capital): Series A extension + B + C.</li></ul><h2>Bridge</h2><p>MSFT–NVDA, MSFT–INTC, NVDA–INTC.</p>' };
 P.watchlist = { title:"Watchlist", cat:"More", tag:"Things that can’t be written as edges yet",
-body:'<p>No edge until b is named or the entity exists (Nov 20, 2026). See '+wl('notation','The Notation')+'.</p><ul>'+
+body:'<p>No edge until b is named or the entity exists (Nov 20, 2026). See '+wl('notation','Bloc Network')+'.</p><ul>'+
 '<li><b>Gui’an ('+wl('apple','Apple')+'):</b> Apple co-built Gui’an iCloud (China) with GCBD (Guizhou state-owned); ~$1B in <span class="label reported">REPORTED</span>. GCBD operates it. No JV entity; % n/r; direction unclear. Not an edge.</li>'+
 '<li><b>Alphabet’s $20B derivative:</b> $20.0B equity derivative, forward funding; counterparty <b>unnamed</b> in the 10-Q. Existence <span class="label proven">PROVEN</span>; <span class="label reported">REPORTED</span> as '+wl('anthropic','Anthropic')+'-linked, unreconciled — don’t merge with <span class="notation">GOOGL(-ANT)</span>. Not an edge until named.</li>'+
 '<li><b>Tesla’s $1.95B buy:</b> '+wl('tesla')+' bought $1.95B in an unnamed “SI hardware company.” Target n/r — no edge until named.</li>'+
@@ -933,7 +975,7 @@ body:'<p>No edge until b is named or the entity exists (Nov 20, 2026). See '+wl(
 '<li><b>Pending, not live:</b> '+wl('att','AT&T')+'’s combined fiber JV with GIP + CPP (announced Oct 6, 2026, closing H1 2027, absorbs Gigapower); '+wl('micron')+'’s up-to-$500M GlobalWafers convertible bonds (board-approved, needs a shareholder vote); '+wl('tsmc','TSMC')+'’s board-approved ceiling of up to $500M for '+wl('openai','OpenAI')+' preferred stock (purchase n/r); '+wl('nvidia')+'–Meta $3B equity (announced Oct 26, 2026, non-binding, close unconfirmed).</li></ul>' };
 P.sources = { title:"Sources and Labels", cat:"More", tag:"Labels, cutoffs, dates",
 body:'<h2>Labels</h2><ul><li><span class="label proven">PROVEN</span> — filing (10-K, 10-Q, 8-K, 13F) or company announcement.</li><li><span class="label reported">REPORTED</span> — reputable secondary source, not the filing.</li><li><span class="label nr">n/r</span> — not reported. Blank until disclosed.</li><li><span class="label unv">UNVERIFIED</span> — unchecked. Never presented as settled.</li><li><b>~</b> — a rounded source figure.</li></ul>'+
-'<h2>Cutoffs and dates</h2><ul><li>Ranking and EBITA figures: Dec 14, 2026 ranking, from filings; period ends as shown on each company page.</li><li>Spreadsheet figures: cutoff Oct 28, 2026, plus Nov 3–6, 2026 filing updates.</li><li>Shareholder counts: Q3 2026 (Sep 30, 2026) from SEC EDGAR 13F tables, unless a page says Q2 2026 (Jun 30, 2026).</li><li>Edge records: Nov 12–20, 2026. Notation rulings: Nov 19–20, 2026.</li><li>'+wl('anthropic','Anthropic')+' facts: through Nov 21, 2026.</li><li>'+wl('boommeter','The Boom Meter')+' reading and supplier verdicts: Nov 27, 2026.</li><li>Depreciation (Depreciation section: '+wl('alphabet')+', '+wl('apple')+', '+wl('micron')+', '+wl('tsmc','TSMC')+' and '+wl('intel')+'): filings, calendar Q1 2025–Q3 2026, baseline 2025. Alphabet: property &amp; equipment only. TSMC in US$ (31.115 NT$/US$).</li><li>Fiscal years differ. '+wl('nvidia','Nvidia')+'’s year ends late January; '+wl('microsoft','Microsoft')+'’s June 30; '+wl('apple','Apple')+'’s late September; '+wl('micron','Micron')+'’s late August/early September; '+wl('alphabet','Alphabet')+', '+wl('intel','Intel')+', '+wl('tesla','Tesla')+', '+wl('verizon','Verizon')+', '+wl('att','AT&T')+', and '+wl('tsmc','TSMC')+': Dec 31. TSMC: NT$, IFRS; dollars converted or analyst-reported.</li></ul>'+
+'<h2>Cutoffs and dates</h2><ul><li>Ranking and EBITA figures: Dec 14, 2026 ranking, from filings; period ends as shown on each company page.</li><li>Spreadsheet figures: cutoff Oct 28, 2026, plus Nov 3–6, 2026 filing updates.</li><li>Shareholder counts: Q3 2026 (Sep 30, 2026) from SEC EDGAR 13F tables, unless a page says Q2 2026 (Jun 30, 2026).</li><li>Edge records: Nov 12–20, 2026. Bloc Network rulings: Nov 19–20, 2026.</li><li>'+wl('anthropic','Anthropic')+' facts: through Nov 21, 2026.</li><li>'+wl('boommeter','The Boom Meter')+' reading and supplier verdicts: Nov 27, 2026.</li><li>Depreciation (Depreciation section: '+wl('alphabet')+', '+wl('apple')+', '+wl('micron')+', '+wl('tsmc','TSMC')+' and '+wl('intel')+'): filings, calendar Q1 2025–Q3 2026, baseline 2025. Alphabet: property &amp; equipment only. TSMC in US$ (31.115 NT$/US$).</li><li>Fiscal years differ. '+wl('nvidia','Nvidia')+'’s year ends late January; '+wl('microsoft','Microsoft')+'’s June 30; '+wl('apple','Apple')+'’s late September; '+wl('micron','Micron')+'’s late August/early September; '+wl('alphabet','Alphabet')+', '+wl('intel','Intel')+', '+wl('tesla','Tesla')+', '+wl('verizon','Verizon')+', '+wl('att','AT&T')+', and '+wl('tsmc','TSMC')+': Dec 31. TSMC: NT$, IFRS; dollars converted or analyst-reported.</li></ul>'+
 '<h2>Limits</h2><ul><li>Outside the ten: partners/shared assets only.</li><li>No predicting unannounced deals.</li><li>Not trading advice. Brenden does not trade stocks.</li></ul>' };
 P.whitepaper = { title:"White Paper", cat:"More", tag:"By Brenden Renn · revised December 15, 2026 · ranking as of December 14, 2026",
 body:
@@ -949,7 +991,7 @@ body:
 '<p><b>Socials → wiki → API.</b> Socials find readers with a story on one of the ten; the wiki is value forward — free pages give real value first, paid layers behind them; a planned API would make the same data available to software.</p>'+
 '<h3>The portfolio</h3>'+
 '<p>The portfolio tests the wiki’s theories; it is not holdings to copy. Each theory is a hypothesis to test, not a slogan to repeat: a dated, plain question with a falsifier — what would prove it wrong — stated in advance. New filings are checked against it and the result stays on the record, pass or fail. The window is shown; the recipe is not.</p>'+
-'<p><b>The Brenden Test: does the spending earn its money back?</b> Its core comparison is capital expenditure (CapEx) — spending on long-lived assets — against operating cash flow, the cash the business brings in, both from filings only. Spending above operating cash flow must be funded from cash on hand, borrowing, or investors. An announcement is not cash spent.</p>'+
+'<p><b>The Test: does the spending earn its money back?</b> Its core comparison is capital expenditure (CapEx) — spending on long-lived assets — against operating cash flow, the cash the business brings in, both from filings only. Spending above operating cash flow must be funded from cash on hand, borrowing, or investors. An announcement is not cash spent.</p>'+
 '<p><b>The Boom Meter</b> watches whether 14 tracked American-traded suppliers are overbooked on server orders. In Brenden’s words: “An indication the AI data center boom is coming to an end is backlog complaints are down.”</p>'+
 '<p>Headlines alone do not warn you: a small miss can trigger a much larger fall, and spending outrunning cash at a stretched valuation is fragile. Five current tests, each a plain question new filings and reports can answer:</p>'+
 '<ul><li><b>Microsoft:</b> Is Azure growth holding up as CapEx changes? CapEx falling while Azure growth falls is the warning; watch Maia and Copilot adoption.</li><li><b>Alphabet:</b> Is Cloud revenue and backlog converting into cash?</li><li><b>Micron:</b> Is inventory rising and holding steady for two quarters because supply is improving — not because buyers vanished? That would signal easing.</li><li><b>Tesla:</b> Has Optimus shipped to consumers? A personal sell theory, not a signal for anyone else.</li><li><b>Nvidia:</b> Is Data Center revenue shrinking — the first check on whether its lead can last?</li></ul>'+
@@ -961,7 +1003,7 @@ body:
 '<p>That memory is the product. Charts come first, because long lists of numbers are hard to read; the numbers stay, for the people who want them. Why these ten? One chain of spending links them: TSMC and Intel make chips, Nvidia designs data-center processors, Micron supplies memory, Microsoft and Alphabet sell cloud, Apple sells devices, Tesla builds vehicles, Verizon and AT&amp;T run networks. Their filings show where spending lands and who earns from it. The top six each reported over $90 billion of twelve-month EBITA; the bottom two, under $4 billion each.</p>'+
 '<p>A number without its story can mean the opposite of what it seems, so read dollars first, rank second, index value last. Rank does not say a stock is cheap or earnings will last: EBITA is not cash or final profit — it leaves out interest, taxes and (where separated) amortization, while depreciation counts — and high rank can sit beside heavy debt or spending. Ten is narrow, several depend on the same data-center spending, and filings arrive after the fact and can be restated.</p>'+
 '<p>The wiki is value forward — News hyper focused on specific companies, ten only and deep, not market-wide news: the home page and index, each company page’s introduction and its tables and graphs, the aggregate page, Sources and Labels, this white paper and the author page are free and give real value first; three paid products sit behind them, sold through Gumroad:</p>'+
-'<table class="data"><tr><th>Product</th><th class="num">Price</th><th>What you get</th></tr><tr><td>Spreadsheet data</td><td class="num">$50</td><td>The underlying company data as a spreadsheet file. <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">brendenren.gumroad.com/l/lapedb</a></td></tr><tr><td>Company Access</td><td class="num">$10</td><td>Access to the locked contents under every subheading on the ten company pages — spending, profitability, financial position, operations, guidance, biggest holders, stakes, Concepts (The Test and buy/sell theories), notes and sources. The introduction and the tables and graphs above the subheadings stay free. <a href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">brendenren.gumroad.com/l/iswbmv</a></td></tr><tr><td>Concepts</td><td class="num">$10</td><td>Access to the standalone concept pages — Brenden Test, Boom Meter, Notation, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates, Figure. Separate key: it does not unlock the company-page subheadings, and Company Access does not unlock these pages. <a href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">brendenren.gumroad.com/l/vpnwv</a></td></tr></table>'+
+'<table class="data"><tr><th>Product</th><th class="num">Price</th><th>What you get</th></tr><tr><td>Spreadsheet data</td><td class="num">$50</td><td>The underlying company data as a spreadsheet file. <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">brendenren.gumroad.com/l/lapedb</a></td></tr><tr><td>Company Access</td><td class="num">$10</td><td>Access to the locked contents under every subheading on the ten company pages — spending, profitability, financial position, operations, guidance, biggest holders, stakes, Concepts (The Test and buy/sell theories), notes and sources. The introduction and the tables and graphs above the subheadings stay free. <a href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">brendenren.gumroad.com/l/iswbmv</a></td></tr><tr><td>Concepts</td><td class="num">$10</td><td>Access to the standalone concept pages — The Test, Boom Meter, Bloc Network, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates, Figure. Separate key: it does not unlock the company-page subheadings, and Company Access does not unlock these pages. <a href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">brendenren.gumroad.com/l/vpnwv</a></td></tr></table>'+
 '<p>Together: $70 ($50 spreadsheet + $10 Company Access for the company subheadings + $10 Concepts for the standalone concept pages), checkout through Gumroad. Check the product page; prices and contents can change. Start free. Paying buys research material, not a recommendation, prediction or promise.</p>'+
 '<h2>API</h2>'+
 '<p>The API is future and planned, not built; no price or date promised. If built, it would expose what the wiki already shows — ranking, index value and underlying company data — for software to read. Until then, wiki and spreadsheet are the product.</p>'+
@@ -983,7 +1025,7 @@ body:
    (localStorage). The key is held, never spent. The two $10 keys are
    strictly separate: Company Access unlocks only the company-page
    subheadings (including each company's Concepts subheading), and
-   Concepts unlocks only the standalone concept pages (Brenden Test,
+   Concepts unlocks only the standalone concept pages (The Test,
    Boom Meter, Figure, and the rest). Neither key opens the other area. */
 var LOCK_SECTIONS = {
   companies: {
@@ -998,7 +1040,7 @@ var LOCK_SECTIONS = {
     url: 'https://brendenren.gumroad.com/l/vpnwv',
     store: 'mpw-unlock-concepts',
     name: 'concepts',
-    blurb: 'Paid wiki: the concepts pages — Brenden Test, Boom Meter, Notation, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates, Figure.'
+    blurb: 'Paid wiki: the concepts pages — The Test, Boom Meter, Bloc Network, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates, Figure.'
   }
 };
 var LOCKED_PAGES = {};
@@ -1157,7 +1199,7 @@ var ORDER = [
  ["Home",[["home","Monkey Pig Index"]]],
  ["The Index",[["mpindex","M&P Index"]]],
  ["Companies",[["nvidia","Nvidia","NVDA · #1"],["microsoft","Microsoft","MSFT · #2"],["apple","Apple","AAPL · #3"],["alphabet","Alphabet","GOOGL · #4"],["micron","Micron","MU · #5"],["tsmc","TSMC","TSM · #6"],["verizon","Verizon","VZ · #7"],["att","AT&T","T · #8"],["tesla","Tesla","TSLA · #9"],["intel","Intel","INTC · #10"]]],
- ["Concepts",[["brendentest","The Brenden Test"],["boommeter","The Boom Meter"],["notation","The Notation"],["ownershipweb","The Ownership Web"],["anthropic","Anthropic"],["satellite","Satellite Joint Venture"],["memory","The Memory Shortage"],["gates","The Tesla Three Gates"],["figuremethod","Figure"]]],
+ ["Concepts",[["brendentest","The Test"],["boommeter","The Boom Meter"],["notation","Bloc Network"],["ownershipweb","The Ownership Web"],["anthropic","Anthropic"],["satellite","Satellite Joint Venture"],["memory","The Memory Shortage"],["gates","The Tesla Three Gates"],["figuremethod","Figure"]]],
  ["Shared assets",[["ast","AST SpaceMobile"],["marvell","Marvell"],["openai","OpenAI"],["mistral","Mistral AI"],["verily","Verily"],["figure","Figure AI"]]],
  ["More",[["whitepaper","White Paper"],["watchlist","Watchlist"],["sources","Sources and Labels"]]]
 ];
@@ -1218,6 +1260,134 @@ function render(){
         }
       });
     });
+  }
+  var figureForm = el.querySelector('#figureForm');
+  var figurePosts = el.querySelector('#figurePosts');
+  if(figureForm || figurePosts){
+    // Figure submissions via Firestore REST API (no SDK). Public web
+    // config only; security rules enforce create-only submissions and
+    // reads limited to approved == true. Emails are never rendered.
+    var FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAMXkhfGufihx26wceijkFGnPYCl_DAUzI",
+      authDomain: "monkey-pig-index.firebaseapp.com",
+      projectId: "monkey-pig-index",
+      storageBucket: "monkey-pig-index.firebasestorage.app",
+      messagingSenderId: "559351817994",
+      appId: "1:559351817994:web:4d47c2dd30296e150abcf3"
+    };
+    var FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/' +
+      FIREBASE_CONFIG.projectId + '/databases/(default)/documents';
+    var FIRESTORE_KEY = '?key=' + encodeURIComponent(FIREBASE_CONFIG.apiKey);
+    var figureStatus = el.querySelector('#figureStatus');
+    var setFigureStatus = function(msg){
+      if(!figureStatus) return;
+      figureStatus.textContent = msg;
+      figureStatus.classList.add('show');
+    };
+    var loadFigurePosts = function(){
+      if(!figurePosts) return;
+      var query = { structuredQuery: {
+        from: [{ collectionId: 'figure_submissions' }],
+        where: { fieldFilter: {
+          field: { fieldPath: 'approved' },
+          op: 'EQUAL',
+          value: { booleanValue: true }
+        } },
+        // No server orderBy: approved == true + orderBy createdAt would
+        // need a composite index. Sort newest-first client-side below.
+        limit: 50
+      } };
+      fetch(FIRESTORE_BASE + ':runQuery' + FIRESTORE_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(query)
+      }).then(function(res){
+        if(!res.ok) throw new Error('Firestore query failed: ' + res.status);
+        return res.json();
+      }).then(function(rows){
+        figurePosts.textContent = '';
+        var shown = 0;
+        var docs = (Array.isArray(rows) ? rows : []).filter(function(row){
+          return row && row.document && row.document.fields &&
+            row.document.fields.theory && row.document.fields.theory.stringValue;
+        });
+        docs.sort(function(a, b){
+          var ta = (a.document.fields.createdAt || {}).timestampValue || '';
+          var tb = (b.document.fields.createdAt || {}).timestampValue || '';
+          return tb < ta ? -1 : (tb > ta ? 1 : 0);
+        });
+        docs.forEach(function(row){
+          var fields = row && row.document && row.document.fields;
+          var theory = fields && fields.theory && fields.theory.stringValue;
+          if(!theory) return;
+          var card = document.createElement('div');
+          card.className = 'figure-post';
+          var body = document.createElement('p');
+          body.textContent = theory;
+          card.appendChild(body);
+          var stamp = fields.createdAt && fields.createdAt.timestampValue;
+          if(stamp){
+            var when = document.createElement('p');
+            when.className = 'small';
+            var d = new Date(stamp);
+            when.textContent = isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+            if(when.textContent) card.appendChild(when);
+          }
+          figurePosts.appendChild(card);
+          shown++;
+        });
+        if(!shown){
+          var empty = document.createElement('p');
+          empty.className = 'small';
+          empty.textContent = 'No approved theories yet. Yours could be the first.';
+          figurePosts.appendChild(empty);
+        }
+      }).catch(function(){
+        figurePosts.textContent = '';
+        var err = document.createElement('p');
+        err.className = 'small';
+        err.textContent = 'Submitted theories could not be loaded right now.';
+        figurePosts.appendChild(err);
+      });
+    };
+    loadFigurePosts();
+    if(figureForm){
+      figureForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        var email = el.querySelector('#figureEmail').value.trim();
+        var theory = el.querySelector('#figureTheory').value.trim();
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200){
+          setFigureStatus('Enter a valid email address (200 characters or fewer).');
+          return;
+        }
+        if(!theory || theory.length > 2000){
+          setFigureStatus('Enter your theory (2,000 characters or fewer).');
+          return;
+        }
+        var btn = figureForm.querySelector('button[type="submit"]');
+        if(btn) btn.disabled = true;
+        setFigureStatus('Submitting…');
+        fetch(FIRESTORE_BASE + '/figure_submissions' + FIRESTORE_KEY, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields: {
+            email: { stringValue: email },
+            theory: { stringValue: theory },
+            createdAt: { timestampValue: new Date().toISOString() }
+          } })
+        }).then(function(res){
+          if(!res.ok) throw new Error('Firestore create failed: ' + res.status);
+          return res.json();
+        }).then(function(){
+          setFigureStatus('Submitted. Your theory will appear below after approval.');
+          figureForm.reset();
+        }).catch(function(){
+          setFigureStatus('Submission failed — please try again, and keep a copy of your idea.');
+        }).then(function(){
+          if(btn) btn.disabled = false;
+        });
+      });
+    }
   }
   // Build TOC from h2s — a plain list, not an auto-numbered one: company
   // headings already carry their own section numbers ("1. At a Glance"),
@@ -1321,7 +1491,7 @@ microsoft:{ name:"Microsoft", spend:{labels:["2022","2023","2024","2025","2026"]
  fin:{years:["FY2024","FY2025","FY2026"],metrics:{rev:{label:"Revenue",values:[245.12,281.72,331.84]},fcf:{label:"Free cash flow",values:[74.07,71.60,66.99]},cash:{label:"Cash & investments",values:[null,null,76.84]},debt:{label:"Total debt",values:[78.78,89.32,106.89]}},finNote:"Cash & investments for FY2024–25 are n/r in this wiki, so that view only shows FY2026."},
  balance:[["Cash",20.3],["Short-term investments",44.2],["Receivables",62.1],["Inventory",1.8],["Property, plant & equipment",346.8],["Long-term investments",37.8],["Everything else (remainder)",266.4]],
  holders:[["BlackRock",515.5,607.1,-1,-0.04],["Vanguard (see note)",614.0,486.1,1,0.18],["State Street",299.1,320.7,1,1.6],["FMR (Fidelity)",222.3,203.8,1,9.58],["Geode",117.8,192.4,1,1.48]],
- extra:{title:"The Brenden Test, in one picture — Sep 2026 quarter",take:"More cash came in than went out: Microsoft passes the cash test, with $18.6B left over.",items:CD.cashTest,note:"PROVEN, from the 10-Q. Cash in $58.0B minus cash CapEx $39.367B leaves free cash flow of $18.633B."}
+ extra:{title:"The Test, in one picture — Sep 2026 quarter",take:"More cash came in than went out: Microsoft passes the cash test, with $18.6B left over.",items:CD.cashTest,note:"PROVEN, from the 10-Q. Cash in $58.0B minus cash CapEx $39.367B leaves free cash flow of $18.633B."}
 },
 apple:{ name:"Apple", spend:{labels:["2022","2023","2024","2025","2026"],capex:[10.642,12.085,8.702,12.381,10.041],expenses:[269.213,271.707,265.009,278.411,311.964],rd:[25.262,29.369,30.912,33.449,42.901]},
  capex:{labels:["2022","2023","2024","2025","2026"],values:[10.708,10.959,9.447,12.715,9.04],note:"Fiscal years ending late September. The 2026 bar is the FY2026 figure from the Nov 3 10-K (Latest Full Year). Flat while others spend hundreds of billions — the opt-out."},
@@ -1744,7 +1914,7 @@ function ownershipWebCard(){
   '<div class="ow-bridge"><b>'+wl('anthropic','Anthropic')+' connects 5 of the ten.</b> Alphabet, Nvidia, Microsoft, Micron, TSMC all bought in.</div>' +
   '<div class="ow-bridge"><b>'+wl('blackrock','BlackRock')+' holds all ten.</b> #1 holder of nine (Fidelity leads TSMC); all 45 pairs bridged.</div>' +
   '</div>' +
-  '<p class="viznote">Records Nov 12–20, 2026. Links, not dollars. See '+wl('notation','The Notation')+'.</p></div>';
+  '<p class="viznote">Records Nov 12–20, 2026. Links, not dollars. See '+wl('notation','Bloc Network')+'.</p></div>';
 }
 function enhance(){
   var art = document.getElementById('article');
