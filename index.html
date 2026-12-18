@@ -407,6 +407,73 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{outline:2px solid var(-
  .buybtn{width:100%;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== UX redesign Dec 17 2026: reader-first, ranking-first, clear money path ===== */
+.brandlink{color:#fff;text-decoration:none}
+.brandlink:hover{color:var(--green);text-decoration:none}
+.topbar .brand{font-size:1rem}
+.searchwrap input{font-size:1rem;min-height:2.75rem;padding:.65rem .9rem}
+.sidebar a{padding:.48rem .35rem;min-height:2.5rem;display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.sidebar a[aria-current="page"]{color:#fff;font-weight:700;border-left-color:var(--green);background:rgba(53,224,53,.09)}
+.tagline{text-transform:none;letter-spacing:.02em;font-size:.98rem;line-height:1.55;color:var(--silver)}
+h1.article{text-transform:none}
+.acc-toggle{text-transform:none;letter-spacing:.01em}
+.buybtn{text-transform:none;letter-spacing:.01em;font-size:1rem;padding:.8rem 1.1rem}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.4rem 0}
+.pricecard{border:1px solid var(--border);background:var(--bg2);border-radius:var(--radius);padding:1.2rem;display:flex;flex-direction:column;gap:.55rem}
+.pricecard h3{margin:0;font-size:1.15rem}
+.pricecard .price{font-size:2rem;font-weight:700;color:#fff;line-height:1}
+.pricecard .price small{font-size:.9rem;color:var(--muted);font-weight:400}
+.pricecard p{margin:0;font-size:.96rem}
+.pricecard ul{margin:.2rem 0 .4rem;padding-left:1.15rem;font-size:.94rem}
+.pricecard .buybtn{margin-top:auto;width:100%}
+.pricecard.featured{border-color:rgba(53,224,53,.65);box-shadow:var(--shadow-sm)}
+.freebadge{display:inline-block;align-self:flex-start;border:1px solid rgba(53,224,53,.6);color:var(--green);border-radius:999px;padding:.08rem .55rem;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.trustline{color:var(--muted);font-size:.94rem;margin:.4rem 0 1rem}
+.readcta{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 1.4rem}
+.readcta a{display:inline-flex;align-items:center;min-height:2.85rem;padding:.65rem 1rem;border:1px solid var(--border);border-radius:var(--radius);background:rgba(255,255,255,.03);color:#fff;text-decoration:none;font-weight:600}
+.readcta a.primary{background:#fff;color:#07142f;border-color:#fff}
+.readcta a:hover{border-color:var(--green)}
+.whatsinside{margin:.8rem 0;padding:0;list-style:none;columns:2;column-gap:2rem}
+.whatsinside li{break-inside:avoid;padding:.32rem 0;border-bottom:1px solid var(--border2);color:var(--silver)}
+.whatsinside .lockicon{color:var(--green);margin-right:.45rem}
+.comparekeys{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:1rem 0}
+.comparekeys div{border:1px solid var(--border2);border-radius:var(--radius);padding:.85rem .95rem;background:rgba(255,255,255,.025)}
+.comparekeys b{display:block;color:#fff;margin-bottom:.2rem}
+.lockpanel{max-width:760px}
+.locktabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+.locktabs button{flex:1 1 200px;min-height:2.85rem;border:1px solid var(--border);background:transparent;color:var(--silver);border-radius:var(--radius);cursor:pointer;font:inherit;font-weight:600;padding:.6rem .8rem}
+.locktabs button[aria-pressed="true"]{background:#fff;color:#07142f;border-color:#fff}
+.lockerr{border:1px solid rgba(255,122,122,.55);background:rgba(255,122,122,.08);border-radius:var(--radius);padding:.7rem .85rem}
+.successbanner{border:1px solid rgba(53,224,53,.65);background:rgba(53,224,53,.1);color:#fff;border-radius:var(--radius);padding:.85rem 1rem;margin:1rem 0;font-weight:600}
+.breadcrumb{color:var(--muted);font-size:.92rem;margin:0 0 .7rem}
+.breadcrumb a{color:var(--silver)}
+.prevnext{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:2.2rem 0 0;padding-top:1.1rem;border-top:1px solid var(--border2)}
+.prevnext a{border:1px solid var(--border);border-radius:var(--radius);padding:.7rem .95rem;text-decoration:none;color:#fff;background:rgba(255,255,255,.025)}
+.searchresults button{min-height:3rem}
+.searchresults .sr-cat{color:var(--green);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.searchresults .sr-empty{padding:.9rem;color:var(--silver)}
+.vbtn{min-height:2.75rem;padding:.5rem .9rem}
+.toc{border-radius:var(--radius)}
+.toc .expandall{margin-top:.6rem;border:1px solid var(--border);background:transparent;color:#fff;border-radius:var(--radius);padding:.45rem .8rem;cursor:pointer;font:inherit}
+.figure-status.err{color:var(--bad)}
+.skeleton{color:var(--muted);padding:2rem 0}
+@media(max-width:900px){.pricing{grid-template-columns:1fr}.comparekeys{grid-template-columns:1fr}.whatsinside{columns:1}}
+@media(max-width:860px){
+ #menuBtn{display:inline-flex}
+ .sidebar{top:0;padding-top:5.2rem;box-shadow:var(--shadow)}
+ .infobox{margin-top:1rem}
+}
+@media(min-width:861px){#menuBtn{display:none}}
+@media(max-width:640px){
+ body{font-size:17px}
+ main{padding:1.25rem 1rem 4rem}
+ .topbar{position:sticky}
+ .searchwrap{order:3}
+ .tickpanel .tick-name{font-size:1.55rem}
+ .pricecard .buybtn,.readcta a{width:100%;justify-content:center}
+ table.data{box-shadow:inset -18px 0 18px -18px rgba(255,255,255,.35)}
+}
 </style>
 <script type="application/json" id="monkey-pig-shares">{"NVDA":10,"MSFT":9,"AAPL":8,"GOOGL":7,"MU":6,"TSM":5,"VZ":4,"T":3,"TSLA":2,"INTC":1}</script>
 <script type="application/ld+json">
@@ -417,16 +484,16 @@ input[aria-invalid="true"],textarea[aria-invalid="true"]{outline:2px solid var(-
 <a class="skiplink" href="#article">Skip to content</a>
 <div class="topbar">
   <button class="menuBtn" id="menuBtn" aria-label="Toggle contents menu" aria-controls="sidebar" aria-expanded="false">☰ Contents</button>
-  <div class="brand">Monkey Pig Wiki</div>
+  <div class="brand"><a class="brandlink" href="#/home" data-page="home">Monkey Pig Wiki</a></div>
   <div class="searchwrap">
-    <input id="search" type="search" placeholder="Search the wiki…" aria-label="Search the wiki" aria-controls="searchResults" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <input id="search" type="search" placeholder="Search NVDA, Nvidia, Boom Meter…" aria-label="Search the wiki" aria-controls="searchResults" autocomplete="off" autocapitalize="off" spellcheck="false" />
     <div class="searchresults" id="searchResults" aria-live="polite"></div>
   </div>
-  <button class="menuBtn" id="numToggle" aria-pressed="false" title="Show or hide the detailed data tables under the charts">Tables: On</button>
+  <button class="menuBtn" id="numToggle" aria-pressed="false" title="Show or hide the detailed data tables under the charts">Chart tables: On</button>
 </div>
 <div class="layout">
   <nav class="sidebar" id="sidebar" aria-label="Wiki contents"></nav>
-  <main id="article" tabindex="-1"></main>
+  <main id="article" tabindex="-1"><p class="skeleton">Loading the Monkey Pig Index…</p></main>
 <noscript><main><h1>Monkey Pig Index</h1><p>Ten companies, ranked by EBITA. The Monkey Pig Index — ten companies building AI and the data centers that run it, ranked by EBITA (roughly, operating profit). Built by Brenden Renn. Not trading advice; a research tool.</p><p><strong>Monkeys:</strong> Apple, Micron, Nvidia, Alphabet, TSMC. <strong>Pigs:</strong> Intel, Tesla, Microsoft, Verizon, AT&amp;T.</p><p>One question: does the spending earn its money back? <a href="https://brendenrennpage.github.io/about.html">About the author — Brenden Renn</a></p><figure><img src="/images/monkey-pig-index-backtest-chart.jpg" alt="Monkey Pig Index backtest chart by Brenden Renn: even spread versus algorithm 2017 to 2026" width="1200" height="630" loading="lazy" /><figcaption>Monkey Pig Index hypothetical backtest chart by Brenden Renn</figcaption></figure><figure><img src="/images/brenden-renn-monkey-pig-index-author.jpg" alt="Brenden Renn, author of the Monkey Pig Index" width="800" height="1068" loading="lazy" /><figcaption>Brenden Renn, author of the Monkey Pig Index</figcaption></figure></main></noscript>
 </div>
 <script>
@@ -443,7 +510,8 @@ body:
 '<p>The <b>Monkey Pig Index</b> — ten companies building AI and the data centers that run it, ranked by EBITA (roughly, operating profit). Built by Brenden Renn. Not trading advice; a research tool.</p>'+
 '<p>Value forward: News hyper focused on specific companies — ten only, deep, not market-wide news.</p>'+
 '<p><b>Monkeys:</b> '+wl('apple')+', '+wl('micron')+', '+wl('nvidia')+', '+wl('alphabet')+', '+wl('tsmc')+'. <b>Pigs:</b> '+wl('intel')+', '+wl('tesla')+', '+wl('microsoft')+', '+wl('verizon')+', '+wl('att','AT&T')+'. Monkeys are so obvious a monkey would pick them. Pigs are in the mud — they could use some fattening up.</p>'+
-'<div class="vizpanel"><h2>Even spread vs. our algorithm</h2>'+
+'<div class="readcta"><a class="primary" href="#/nvidia" data-page="nvidia">Start with #1 Nvidia</a><a href="#/mpindex" data-page="mpindex">See the ranking</a><a href="#/figuremethod" data-page="figuremethod">What is Figure?</a></div>'+
+'<div class="vizpanel"><h2>Even spread vs. our algorithm</h2><p class="small">Hypothetical backtest. The rule is not disclosed.</p>'+
 '<p class="vizintro">Same ten companies, same money in, 2017–2026. Dashed line: money put in — $800,000 total.</p><div class="vizgrid">'+
 '<div class="vizcard"><h3>Even spread</h3><div class="bt-end">$4.25M<span>+431%</span></div><div class="vizbody"><svg viewBox="0 0 560 330" role="img" aria-label="Line chart: even spread across the ten companies grows from about 99 thousand dollars at the end of 2017 to 4,250,920 dollars at the end of 2026, on 800,000 dollars put in."><g font-size="13" font-family="Times New Roman, Times, serif"><line x1="64" y1="40.8" x2="520" y2="40.8" stroke="rgba(233,237,246,.12)"/><text x="56" y="44.8" text-anchor="end" fill="#a3adc2">$6M</text><line x1="64" y1="123.8" x2="520" y2="123.8" stroke="rgba(233,237,246,.12)"/><text x="56" y="127.8" text-anchor="end" fill="#a3adc2">$4M</text><line x1="64" y1="206.9" x2="520" y2="206.9" stroke="rgba(233,237,246,.12)"/><text x="56" y="210.9" text-anchor="end" fill="#a3adc2">$2M</text><line x1="64" y1="290" x2="520" y2="290" stroke="rgba(233,237,246,.12)"/><text x="56" y="294" text-anchor="end" fill="#a3adc2">$0M</text><text x="64" y="318" text-anchor="middle" fill="#a3adc2">2017</text><text x="165.3" y="318" text-anchor="middle" fill="#a3adc2">2019</text><text x="266.7" y="318" text-anchor="middle" fill="#a3adc2">2021</text><text x="368" y="318" text-anchor="middle" fill="#a3adc2">2023</text><text x="469.3" y="318" text-anchor="middle" fill="#a3adc2">2025</text><text x="520" y="318" text-anchor="end" fill="#a3adc2">2026</text><polygon points="64.0,285.9 114.7,283.1 165.3,275.2 216.0,252.5 266.7,231.4 317.3,256.3 368.0,222.5 418.7,170.9 469.3,120.3 520.0,113.4 520,290 64,290" fill="#d7dde9" opacity="0.14"/><polyline points="64.0,286.7 114.7,283.4 165.3,280.0 216.0,276.7 266.7,273.4 317.3,270.1 368.0,266.7 418.7,263.4 469.3,260.1 520.0,256.8" fill="none" stroke="#7c87a0" stroke-width="2" stroke-dasharray="6 5"/><polyline points="64.0,285.9 114.7,283.1 165.3,275.2 216.0,252.5 266.7,231.4 317.3,256.3 368.0,222.5 418.7,170.9 469.3,120.3 520.0,113.4" fill="none" stroke="#d7dde9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="520" cy="113.4" r="5" fill="#d7dde9"/></g></svg></div></div>'+
 '<div class="vizcard"><h3>Our algorithm</h3><div class="bt-end algo">$6.40M<span>+700%</span></div><div class="vizbody"><svg viewBox="0 0 560 330" role="img" aria-label="Line chart: our algorithm grows from about 97 thousand dollars at the end of 2017 to 6,395,754 dollars at the end of 2026, on 800,000 dollars put in. It peaks above 3 million in 2021, falls to about 1.3 million in 2022, then climbs."><g font-size="13" font-family="Times New Roman, Times, serif"><line x1="64" y1="40.8" x2="520" y2="40.8" stroke="rgba(233,237,246,.12)"/><text x="56" y="44.8" text-anchor="end" fill="#a3adc2">$6M</text><line x1="64" y1="123.8" x2="520" y2="123.8" stroke="rgba(233,237,246,.12)"/><text x="56" y="127.8" text-anchor="end" fill="#a3adc2">$4M</text><line x1="64" y1="206.9" x2="520" y2="206.9" stroke="rgba(233,237,246,.12)"/><text x="56" y="210.9" text-anchor="end" fill="#a3adc2">$2M</text><line x1="64" y1="290" x2="520" y2="290" stroke="rgba(233,237,246,.12)"/><text x="56" y="294" text-anchor="end" fill="#a3adc2">$0M</text><text x="64" y="318" text-anchor="middle" fill="#a3adc2">2017</text><text x="165.3" y="318" text-anchor="middle" fill="#a3adc2">2019</text><text x="266.7" y="318" text-anchor="middle" fill="#a3adc2">2021</text><text x="368" y="318" text-anchor="middle" fill="#a3adc2">2023</text><text x="469.3" y="318" text-anchor="middle" fill="#a3adc2">2025</text><text x="520" y="318" text-anchor="end" fill="#a3adc2">2026</text><polygon points="64.0,286.0 114.7,282.6 165.3,276.0 216.0,199.1 266.7,153.9 317.3,235.9 368.0,177.8 418.7,129.3 469.3,72.1 520.0,24.3 520,290 64,290" fill="#35e035" opacity="0.14"/><polyline points="64.0,286.7 114.7,283.4 165.3,280.0 216.0,276.7 266.7,273.4 317.3,270.1 368.0,266.7 418.7,263.4 469.3,260.1 520.0,256.8" fill="none" stroke="#7c87a0" stroke-width="2" stroke-dasharray="6 5"/><polyline points="64.0,286.0 114.7,282.6 165.3,276.0 216.0,199.1 266.7,153.9 317.3,235.9 368.0,177.8 418.7,129.3 469.3,72.1 520.0,24.3" fill="none" stroke="#35e035" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="520" cy="24.3" r="5" fill="#35e035"/></g></svg></div></div></div>'+
@@ -602,7 +670,7 @@ body:'<p><b>Figure is the name of the best by test theory we were able to devise
 '<div class="lockrow"><input id="figureEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="200" placeholder="you@example.com" aria-describedby="figureHelp figureStatus" /></div>'+
 '<label for="figureTheory">Your theory</label>'+
 '<textarea id="figureTheory" name="theory" rows="6" required maxlength="2000" placeholder="Which companies get what share of the money, and why? What would prove it wrong?" aria-describedby="figureHelp figureCount figureStatus"></textarea>'+
-'<p class="small figure-count" id="figureCount" aria-live="polite">0 / 2,000 characters</p>'+
+'<p class="small figure-count" id="figureCount">0 / 2,000 characters</p>'+
 '<div class="lockrow"><button class="unlockbtn" type="submit">Submit theory</button></div>'+
 '<p class="figure-status" id="figureStatus" role="status" aria-live="polite"></p>'+
 '<p class="small" id="figureHelp">Your email is stored with your submission so we can contact you; it is never shown publicly. Your theory appears below after approval.</p></form>'+
@@ -1126,14 +1194,14 @@ function validAccessEmail(email){
 }
 function lockFormHTML(sec){
   return '<form class="lockform" id="lockForm" data-lock-section="' + sec + '" data-lock-mode="code">' +
+    '<div class="locktabs" role="group" aria-label="Unlock method"><button type="button" id="lockTabCode" aria-pressed="true">First time: email + code</button><button type="button" id="lockTabEmail" aria-pressed="false">Returning: email only</button></div>' +
     '<div class="lockfield"><label for="lockEmail">Email</label>' +
     '<div class="lockrow"><input id="lockEmail" type="email" inputmode="email" aria-describedby="lockPrivacy lockErr" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="you@example.com" value="' + escAttr(storedAccessEmail()) + '" /></div></div>' +
     '<div class="lockfield" id="lockCodeWrap"><label for="lockKey">Access code</label>' +
     '<div class="lockrow"><input id="lockKey" type="text" aria-describedby="lockPrivacy lockErr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your access code" /></div></div>' +
     '<div class="lockrow"><button class="unlockbtn" id="lockSubmit" type="submit">Unlock</button></div>' +
-    '<button class="locktoggle" id="lockModeToggle" type="button" aria-pressed="false">Already unlocked? Enter email only</button>' +
-    '<p class="lockprivacy" id="lockPrivacy">First time: enter your email and access code, and we record that this email holds this access. Later, on any device, your email alone unlocks it. Your email is recorded on our server only as a one-way hash; the plain email is never stored there or shown publicly. This device remembers it to save typing.</p>' +
-    '<p class="lockerr" id="lockErr" role="alert"></p></form>';
+    '<p class="lockerr" id="lockErr" role="alert"></p>' +
+    '<p class="lockprivacy" id="lockPrivacy">We store a scrambled version of your email to record access, never your actual email on the server, and never shown publicly. This device remembers it to save typing.</p></form>';
 }
 function accessDocId(email, sec){
   // Privacy: plain email never leaves the device as a stored/queried
@@ -1179,11 +1247,13 @@ function findAccessRecord(email, sec){
     });
   });
 }
-function companyLockPanelHTML(){
+function companyLockPanelHTML(heads){
   var cfg = LOCK_SECTIONS.companies;
+  var inside = (heads && heads.length) ? '<p><b>What is inside</b></p><ul class="whatsinside">' + heads.map(function(h){ return '<li>' + LOCK_SVG + escHtml(h) + '</li>'; }).join('') + '</ul>' : '';
   return '<div class="lockpanel"><h2>' + LOCK_SVG + 'These sections are locked</h2>' +
-    '<p>Company Access ($10) unlocks the contents under every subheading on this page — spending, profitability, financial position, operations, guidance, biggest holders, stakes, Concepts (The Test and the buy/sell theories), notes and sources. The introduction and the tables and graphs above stay free. The separate Concepts key ($10) unlocks the standalone concept pages only; it does not unlock these subheadings.</p>' +
-    '<p>Buy once, enter your email and access code the first time, and Company Access is recorded to that email. After that, your email alone unlocks the company pages on any device. The code is never spent.</p>' +
+    '<p>The introduction and the tables and graphs above are free. Company Access unlocks everything below.</p>' + inside +
+    '<div class="comparekeys"><div><b>Company Access — $10</b>Subheadings on the ten company pages.</div><div><b>Concepts — $10</b>Standalone pages like Boom Meter and Figure. Separate key.</div></div>' +
+    '<p>Checkout on Gumroad. Your access code arrives with your receipt. Enter email + code once; after that, email alone unlocks on any device. The code is never spent.</p>' +
     '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get Company Access — $10</a>' +
     lockFormHTML('companies') + '</div>';
 }
@@ -1196,10 +1266,9 @@ function bodyForDisplay(id, pg){
   if(COMPANY_PAGES.indexOf(id) === -1 || companyUnlocked()) return pg.body;
   var first = pg.body.indexOf('<h2>');
   if(first === -1) return pg.body;
-  var heads = pg.body.slice(first).match(/<h2>[\s\S]*?<\/h2>/g) || [];
-  return pg.body.slice(0, first) + heads.map(function(h, i){
-    return h + (i === 0 ? companyLockPanelHTML() : '');
-  }).join('');
+  var headHtml = pg.body.slice(first).match(/<h2>[\s\S]*?<\/h2>/g) || [];
+  var heads = headHtml.map(function(h){ var d=document.createElement('div'); d.innerHTML=h; return (d.textContent||'').trim(); });
+  return pg.body.slice(0, first) + companyLockPanelHTML(heads);
 }
 function bodyForSearch(id, pg){
   if(COMPANY_PAGES.indexOf(id) === -1 || companyUnlocked()) return pg.body;
@@ -1275,11 +1344,13 @@ function sha256Hex(str){
   }
   return Promise.resolve(fallback());
 }
-var BUY_ROW = '<div class="buyrow">' +
-  '<a class="buybtn" href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">Get the spreadsheet data — $50</a>' +
-  '<a class="buybtn" href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">Unlock Company Access — $10</a>' +
-  '<a class="buybtn" href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">Unlock Concepts — $10</a></div>' +
-  '<p class="small">Company introductions and graphs are free. Company Access ($10) unlocks the company-page subheadings; Concepts ($10) unlocks the standalone concept pages like the Boom Meter. Separate keys — neither opens the other. All three paid products together: $70.</p>';
+var BUY_ROW = '<section aria-label="Paid products"><h2>Start free. Pay only for depth.</h2>' +
+  '<p class="trustline">Company introductions and graphs are free. Checkout is on Gumroad; your access code arrives with your receipt. Separate keys — neither opens the other. Three separate checkouts if you buy all three.</p>' +
+  '<div class="pricing">' +
+  '<div class="pricecard featured"><span class="freebadge">Most readers start here</span><h3>Company Access</h3><div class="price">$10 <small>one-time</small></div><p>The contents under every subheading on all ten company pages.</p><ul><li>Spending, profitability, guidance</li><li>Biggest holders and stakes</li><li>Concepts on each company page</li></ul><a class="buybtn" href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">Unlock Company Access — $10</a></div>' +
+  '<div class="pricecard"><h3>Concepts</h3><div class="price">$10 <small>one-time</small></div><p>The standalone concept pages: The Test, Boom Meter, Bloc Network, Figure, and more.</p><ul><li>How the ranking is judged</li><li>What would change the call</li><li>Figure theory submissions</li></ul><a class="buybtn" href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">Unlock Concepts — $10</a></div>' +
+  '<div class="pricecard"><h3>Spreadsheet data</h3><div class="price">$50 <small>one-time</small></div><p>The underlying company data file behind the graphs.</p><ul><li>Ten-company data export</li><li>For your own sorting and checks</li><li>All three products: $70 total</li></ul><a class="buybtn" href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">Get the spreadsheet data — $50</a></div>' +
+  '</div><p class="small">Paid but cannot get in? Keep your Gumroad receipt and access code together — the code is entered with your email the first time, then email alone unlocks on any device.</p></section>';
 function escHtml(s){
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -1299,7 +1370,8 @@ function lockPanelHTML(id){
   var cfg = LOCK_SECTIONS[sec];
   return '<div class="lockpanel"><h2>' + LOCK_SVG + 'This page is locked</h2>' +
     '<p>' + cfg.blurb + '</p>' +
-    '<p>Buy once, enter your email and access code the first time, and Concepts access is recorded to that email. After that, your email alone unlocks ' + cfg.name + ' on any device. The code is never spent. This Concepts code ($10) unlocks the standalone concept pages only. Company-page subheadings need the separate Company Access code ($10); company introductions and graphs are free.</p>' +
+    '<div class="comparekeys"><div><b>Concepts — $10</b>Standalone concept pages, including this one.</div><div><b>Company Access — $10</b>Subheadings on company pages. Separate key.</div></div>' +
+    '<p>Checkout on Gumroad. Your access code arrives with your receipt. Enter email + code once; after that, email alone unlocks on any device. The code is never spent.</p>' +
     '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get Concepts access — $10</a>' +
     lockFormHTML(sec) + '</div>';
 }
@@ -1319,23 +1391,46 @@ function buildSidebar(){
 }
 buildSidebar();
 function currentId(){ var h = location.hash.replace(/^#\/?/,'').split('/')[0]; return P[h] ? h : 'home'; }
+function unknownHash(){ var h = location.hash.replace(/^#\/?/,'').split('/')[0]; return h && !P[h] ? h : null; }
 function hashAnchor(){ var parts = location.hash.replace(/^#\/?/,'').split('/'); return (parts.length > 1 && /^sec/.test(parts[1])) ? parts[1] : null; }
 function render(){
   var id = currentId(); var pg = P[id];
   document.title = pg.title + ' — Monkey Pig Wiki';
-  var html = '<h1 class="article">'+pg.title+'</h1><div class="tagline">'+(pg.tag||'')+'</div>';
+  var crumb = (id==='home') ? '' : '<p class="breadcrumb"><a href="#/home" data-page="home">Home</a> / ' + escHtml(pg.cat||'') + ' / ' + escHtml(pg.title) + '</p>';
+  var html = crumb + '<h1 class="article">'+pg.title+'</h1><div class="tagline">'+(pg.tag||'')+'</div>';
+  if(unknownHash()) html += '<div class="successbanner" role="status">That page does not exist here. This wiki covers ten companies — start with the ranking below.</div>';
+  try{ if(sessionStorage.getItem('mpw-unlocked-'+id)){ html += '<div class="successbanner" role="status">Unlocked. The full page is open below.</div>'; sessionStorage.removeItem('mpw-unlocked-'+id); } }catch(ex){}
   if(pageLocked(id)){
     // Locked: title, tagline, a short teaser, and the lock panel only.
     // The page body, infobox, charts, and tables do not render.
     html += '<p class="teaser">'+escHtml(teaserText(pg))+'</p>' + lockPanelHTML(id);
   } else {
-    if(id === 'home' || id === 'mpindex' || id === 'sources' || id === 'whitepaper') html += BUY_ROW;
     if(pg.infobox) html += pg.infobox;
-    html += bodyForDisplay(id, pg);
+    var displayBody = bodyForDisplay(id, pg);
+    if(id === 'home'){
+      var vizAt = displayBody.indexOf('<div class="vizpanel">');
+      html += (vizAt > -1) ? displayBody.slice(0, vizAt) + BUY_ROW + displayBody.slice(vizAt) : displayBody + BUY_ROW;
+    } else {
+      html += displayBody;
+      if(id === 'mpindex' || id === 'sources' || id === 'whitepaper') html += BUY_ROW;
+    }
+    var coIdx = COMPANY_PAGES.indexOf(id);
+    if(coIdx > -1){
+      var prevId = COMPANY_PAGES[coIdx-1], nextId = COMPANY_PAGES[coIdx+1];
+      html += '<nav class="prevnext" aria-label="Company pages">' +
+        (prevId ? '<a href="#/'+prevId+'" data-page="'+prevId+'">← '+escHtml(P[prevId].title)+'</a>' : '<a href="#/mpindex" data-page="mpindex">← Ranking</a>') +
+        (nextId ? '<a href="#/'+nextId+'" data-page="'+nextId+'">'+escHtml(P[nextId].title)+' →</a>' : '<a href="#/mpindex" data-page="mpindex">Ranking →</a>') + '</nav>';
+    }
   }
   html += '<div class="foot">PROVEN = filing · REPORTED = secondary source' + ((typeof CD !== "undefined" && CD.co && CD.co[id]) ? '' : ' · n/r = not reported') + '. <a href="#/sources" data-page="sources">Sources and Labels</a>. Not trading advice.</div>';
   if(id === 'home'){ html += '<div class="home-footer"><a href="https://brendenrennpage.github.io/about.html" target="_blank" rel="noopener">About the author</a><span class="hf-sep">·</span><a href="#/whitepaper" data-page="whitepaper">White paper</a></div>'; }
   var el = document.getElementById('article'); el.innerHTML = html;
+  el.querySelectorAll('a[href*="gumroad.com/l/iswbmv"]').forEach(function(a){ if(companyUnlocked()){ a.textContent='Company Access: unlocked ✓'; a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); } });
+  el.querySelectorAll('a[href*="gumroad.com/l/vpnwv"]').forEach(function(a){ if(sectionUnlocked('concepts')){ a.textContent='Concepts: unlocked ✓'; a.removeAttribute('href'); a.setAttribute('aria-disabled','true'); } });
+  if(window.innerWidth < 861){
+    var ibEl = el.querySelector('.infobox'), firstPara = el.querySelector('p:not(.breadcrumb)');
+    if(ibEl && firstPara && firstPara.nextSibling) el.insertBefore(ibEl, firstPara.nextSibling);
+  }
   el.querySelectorAll('table.data th').forEach(function(th){ if(!th.hasAttribute('scope')) th.setAttribute('scope','col'); });
   el.querySelectorAll('.infobox th').forEach(function(th){ if(!th.hasAttribute('scope')) th.setAttribute('scope','row'); });
   var lockForm = el.querySelector('#lockForm');
@@ -1349,31 +1444,36 @@ function render(){
     var showLockErr = function(msg){
       lockErr.textContent = msg;
       lockErr.classList.add('show');
+      if(lockEmail) lockEmail.setAttribute('aria-invalid','true');
+      if(lockKey) lockKey.setAttribute('aria-invalid','true');
     };
     var clearLockErr = function(){
       lockErr.textContent = '';
       lockErr.classList.remove('show');
+      if(lockEmail) lockEmail.removeAttribute('aria-invalid');
+      if(lockKey) lockKey.removeAttribute('aria-invalid');
     };
     var finishUnlock = function(sec, email){
       rememberAccessEmail(email);
-      try{ localStorage.setItem(LOCK_SECTIONS[sec].store, '1'); }catch(ex){}
+      var y = window.scrollY || 0;
+      try{ localStorage.setItem(LOCK_SECTIONS[sec].store, '1'); sessionStorage.setItem('mpw-unlocked-'+id, '1'); }catch(ex){}
       buildSidebar();
       render();
       if(typeof enhance === 'function') enhance();
+      setTimeout(function(){ window.scrollTo(0, Math.min(y, document.body.scrollHeight)); }, 90);
     };
-    if(lockToggle){
-      lockToggle.addEventListener('click', function(){
-        var emailOnly = lockForm.getAttribute('data-lock-mode') !== 'email';
-        lockForm.setAttribute('data-lock-mode', emailOnly ? 'email' : 'code');
-        if(lockCodeWrap) lockCodeWrap.style.display = emailOnly ? 'none' : '';
-        lockToggle.setAttribute('aria-pressed', emailOnly ? 'true' : 'false');
-        lockToggle.textContent = emailOnly
-          ? 'Have an access code? Enter email + code'
-          : 'Already unlocked? Enter email only';
-        clearLockErr();
-        if(lockEmail) lockEmail.focus();
-      });
-    }
+    var setLockMode = function(emailOnly){
+      lockForm.setAttribute('data-lock-mode', emailOnly ? 'email' : 'code');
+      if(lockCodeWrap) lockCodeWrap.style.display = emailOnly ? 'none' : '';
+      var tc = lockForm.querySelector('#lockTabCode'), te = lockForm.querySelector('#lockTabEmail');
+      if(tc) tc.setAttribute('aria-pressed', emailOnly ? 'false' : 'true');
+      if(te) te.setAttribute('aria-pressed', emailOnly ? 'true' : 'false');
+      clearLockErr();
+      if(lockEmail) lockEmail.focus();
+    };
+    var tabCode = lockForm.querySelector('#lockTabCode'), tabEmail = lockForm.querySelector('#lockTabEmail');
+    if(tabCode) tabCode.addEventListener('click', function(){ setLockMode(false); });
+    if(tabEmail) tabEmail.addEventListener('click', function(){ setLockMode(true); });
     lockForm.addEventListener('submit', function(e){
       e.preventDefault();
       var sec = lockForm.getAttribute('data-lock-section') || lockSectionOf(id) || 'concepts';
@@ -1452,7 +1552,7 @@ function render(){
       FIREBASE_CONFIG.projectId + '/databases/(default)/documents';
     var FIRESTORE_KEY = '?key=' + encodeURIComponent(FIREBASE_CONFIG.apiKey);
     var figureStatus = el.querySelector('#figureStatus');
-    var setFigureStatus = function(msg){
+    var setFigureStatus = function(msg, isErr){ if(figureStatus) figureStatus.classList.toggle('err', !!isErr);
       if(!figureStatus) return;
       figureStatus.textContent = msg;
       figureStatus.classList.add('show');
@@ -1519,7 +1619,7 @@ function render(){
         figurePosts.textContent = '';
         var err = document.createElement('p');
         err.className = 'small';
-        err.textContent = 'Submitted theories could not be loaded right now.';
+        err.textContent = 'Submitted theories could not be loaded right now. '; var retry=document.createElement('button'); retry.type='button'; retry.className='expandall'; retry.textContent='Try again'; retry.addEventListener('click', loadFigurePosts); err.appendChild(retry);
         figurePosts.appendChild(err);
       });
     };
@@ -1535,12 +1635,12 @@ function render(){
         var theory = theoryEl.value.trim();
         emailEl.removeAttribute('aria-invalid'); theoryEl.removeAttribute('aria-invalid');
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200){
-          setFigureStatus('Enter a valid email address (200 characters or fewer).');
+          setFigureStatus('Enter a valid email address (200 characters or fewer).', true);
           emailEl.setAttribute('aria-invalid','true'); emailEl.focus();
           return;
         }
         if(!theory || theory.length > 2000){
-          setFigureStatus('Enter your theory (2,000 characters or fewer).');
+          setFigureStatus('Enter your theory (2,000 characters or fewer).', true);
           theoryEl.setAttribute('aria-invalid','true'); theoryEl.focus();
           return;
         }
@@ -1562,7 +1662,7 @@ function render(){
           setFigureStatus('Submitted. Your theory will appear below after approval.');
           figureForm.reset(); if(figureCountEl) figureCountEl.textContent = '0 / 2,000 characters';
         }).catch(function(){
-          setFigureStatus('Submission failed — please try again, and keep a copy of your idea.');
+          setFigureStatus('Submission failed — please try again, and keep a copy of your idea.', true);
         }).then(function(){
           if(btn) btn.disabled = false;
         });
@@ -1572,16 +1672,30 @@ function render(){
   // Build TOC from h2s — a plain list, not an auto-numbered one: company
   // headings already carry their own section numbers ("1. At a Glance"),
   // so an <ol> here printed every number twice.
-  var heads = [].slice.call(el.querySelectorAll('h2')).filter(function(h){ return !h.closest('.lockpanel'); });
+  var heads = [].slice.call(el.querySelectorAll('h2')).filter(function(h){ return !h.closest('.lockpanel') && !h.closest('section[aria-label="Paid products"]'); });
   if(heads.length > 2){
     var toc = document.createElement('div'); toc.className='toc';
     var ol = '<div class="toc-t">Contents</div><ul>';
     heads.forEach(function(h,i){ h.id = 'sec'+i; ol += '<li><a href="#/'+id+'/sec'+i+'" data-anchor="sec'+i+'">'+escHtml(h.textContent)+'</a></li>'; });
-    toc.innerHTML = ol + '</ul>';
+    toc.innerHTML = ol + '</ul><button type="button" class="expandall" id="expandAll">Expand all sections</button>'; toc.setAttribute('role','navigation'); toc.setAttribute('aria-label','On this page');
     var firstP = el.querySelector('p');
     if(firstP && firstP.nextSibling) el.insertBefore(toc, firstP.nextSibling); else el.appendChild(toc);
   }
-  document.querySelectorAll('[data-nav]').forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-nav')===id); });
+  var expandBtn = el.querySelector('#expandAll');
+  if(expandBtn) expandBtn.addEventListener('click', function(){
+    var sections = el.querySelectorAll('.acc-section');
+    var anyClosed = [].some.call(sections, function(sec){ return !sec.classList.contains('open'); });
+    sections.forEach(function(sec){
+      var btn = sec.querySelector('.acc-toggle'), body = sec.querySelector('.acc-body');
+      if(!btn || !body) return;
+      sec.classList.toggle('open', anyClosed);
+      btn.setAttribute('aria-expanded', anyClosed ? 'true' : 'false');
+      body.hidden = !anyClosed;
+      body.style.height = anyClosed ? 'auto' : '';
+    });
+    expandBtn.textContent = anyClosed ? 'Collapse all sections' : 'Expand all sections';
+  });
+  document.querySelectorAll('[data-nav]').forEach(function(a){ var on=a.getAttribute('data-nav')===id; a.classList.toggle('active', on); if(on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   sidebar.classList.remove('open'); var mb=document.getElementById('menuBtn'); if(mb) mb.setAttribute('aria-expanded','false');
   var anchor = hashAnchor();
   if(anchor){
@@ -1603,16 +1717,53 @@ document.getElementById('menuBtn').addEventListener('click', function(){ var ope
 document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ sidebar.classList.remove('open'); var mb=document.getElementById('menuBtn'); if(mb) mb.setAttribute('aria-expanded','false'); searchBox.classList.remove('open'); } });
 var searchInput = document.getElementById('search'); var searchBox = document.getElementById('searchResults');
 function plainText(html){ var d=document.createElement('div'); d.innerHTML=html; return d.textContent; }
-searchInput.addEventListener('input', function(){
-  var q = searchInput.value.trim().toLowerCase();
-  if(q.length < 2){ searchBox.classList.remove('open'); searchBox.innerHTML=''; return; }
+var SEARCH_SYNONYMS = {google:'alphabet', googl:'alphabet', tsm:'tsmc', nvda:'nvidia', msft:'microsoft', aapl:'apple', mu:'micron', intc:'intel', tsla:'tesla', vz:'verizon', att:'att', 'at&t':'att'};
+function runSearch(){
+  var raw = searchInput.value.trim(); var q = raw.toLowerCase();
+  if(q.length < 2){ searchBox.classList.remove('open'); searchBox.innerHTML=''; searchInput.setAttribute('aria-expanded','false'); return; }
+  var syn = SEARCH_SYNONYMS[q];
   var hits = [];
-  Object.keys(P).forEach(function(id){ if(pageLocked(id)) return; var pg=P[id]; var sbody=bodyForSearch(id, pg); var txt=(pg.title+' '+plainText(sbody)).toLowerCase(); if(txt.indexOf(q)>-1){ var idx=txt.indexOf(q); var snip=plainText(sbody).slice(Math.max(0,idx-60), idx+110); hits.push({id:id,title:pg.title,snip:snip}); } });
-  if(!hits.length){ searchBox.innerHTML='<button type="button">No pages match “'+escHtml(searchInput.value.trim())+'”</button>'; }
-  else { searchBox.innerHTML = hits.slice(0,10).map(function(h){ return '<button type="button" data-page="'+h.id+'"><b>'+escHtml(h.title)+'</b><small>…'+escHtml(h.snip)+'…</small></button>'; }).join(''); }
-  searchBox.classList.add('open');
+  Object.keys(P).forEach(function(id){
+    var pg=P[id]; var locked = pageLocked(id) || (COMPANY_PAGES.indexOf(id)>-1 && !companyUnlocked());
+    var sbody = pageLocked(id) ? (pg.title+' '+(pg.tag||'')) : bodyForSearch(id, pg);
+    var plain = plainText(sbody);
+    var txt=(pg.title+' '+(pg.tag||'')+' '+plain).toLowerCase();
+    var titleHit = pg.title.toLowerCase().indexOf(q)>-1 || id===syn;
+    if(titleHit || txt.indexOf(q)>-1){
+      var idx=txt.indexOf(q); var snip=plain.slice(Math.max(0,idx-50), idx+100);
+      hits.push({id:id,title:pg.title,cat:pg.cat||'',locked:locked,snip:snip,score:titleHit?0:1});
+    }
+  });
+  hits.sort(function(a,b){ return a.score-b.score || a.title.localeCompare(b.title); });
+  if(!hits.length){
+    searchBox.innerHTML='<div class="sr-empty">No pages match “'+escHtml(raw)+'”. This wiki covers ten companies. Try Nvidia, NVDA, Micron, Boom Meter, or Figure.</div>';
+  } else {
+    searchBox.innerHTML = hits.slice(0,10).map(function(h){
+      return '<button type="button" data-page="'+h.id+'"><span class="sr-cat">'+escHtml(h.cat)+(h.locked?' · Locked':'')+'</span><br><b>'+escHtml(h.title)+'</b><small>'+escHtml(h.snip)+'</small></button>';
+    }).join('');
+  }
+  searchBox.classList.add('open'); searchInput.setAttribute('aria-expanded','true');
+}
+searchInput.setAttribute('role','combobox'); searchInput.setAttribute('aria-expanded','false'); searchInput.setAttribute('aria-controls','searchResults');
+searchInput.addEventListener('input', runSearch);
+searchInput.addEventListener('keydown', function(e){
+  var items=[].slice.call(searchBox.querySelectorAll('[data-page]'));
+  var cur=items.indexOf(document.activeElement);
+  if(e.key==='Enter' && items.length){ e.preventDefault(); location.hash='#/'+items[0].getAttribute('data-page'); searchBox.classList.remove('open'); }
+  if(e.key==='ArrowDown' && items.length){ e.preventDefault(); items[Math.min(cur+1,items.length-1)].focus(); }
 });
-searchInput.addEventListener('keydown', function(e){ if(e.key==='Enter'){ var first=searchBox.querySelector('[data-page]'); if(first){ location.hash='#/'+first.getAttribute('data-page'); searchBox.classList.remove('open'); } } });
+searchBox.addEventListener('keydown', function(e){
+  var items=[].slice.call(searchBox.querySelectorAll('[data-page]'));
+  var cur=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){ e.preventDefault(); if(items[cur+1]) items[cur+1].focus(); }
+  if(e.key==='ArrowUp'){ e.preventDefault(); if(cur>0) items[cur-1].focus(); else searchInput.focus(); }
+  if(e.key==='Escape'){ searchBox.classList.remove('open'); searchInput.focus(); }
+});
+document.addEventListener('keydown', function(e){
+  if((e.key==='/' || ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k')) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    e.preventDefault(); searchInput.focus(); searchInput.select();
+  }
+});
 document.addEventListener('click', function(e){ if(!e.target.closest('.searchwrap')) searchBox.classList.remove('open'); });
 render();
 </script>
@@ -2190,16 +2341,19 @@ function enhance(){
       '<p style="text-align:center;margin:.2rem 0"><b>Owns no satellites.</b> Towers primary. Interim CEO Paul Roth. May 14, 2026 in principle; definitive Oct 1, 2026 <span class="label proven">PROVEN</span>.</p></section>';
   }
   if(!panel) return;
-  var firstH2 = art.querySelector('h2');
+  var firstH2 = [].slice.call(art.querySelectorAll('h2')).filter(function(h){ return h.parentNode === art; })[0];
+  var lockPanel = art.querySelector('.lockpanel');
   var holder = document.createElement('div');
   holder.innerHTML = panel;
   var node = holder.firstChild;
-  if(firstH2) art.insertBefore(node, firstH2); else art.appendChild(node);
+  if(firstH2) art.insertBefore(node, firstH2);
+  else if(lockPanel) art.insertBefore(node, lockPanel);
+  else art.appendChild(node);
   if(CD.co[id]){
     // Subtle spreadsheet ad directly under the tables/graphs on display.
     var ad = document.createElement('p');
     ad.className = 'small';
-    ad.innerHTML = 'To obtain the data used for these graphs you can click <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">here</a>.';
+    ad.innerHTML = '<a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">Get the spreadsheet data behind these graphs — $50</a>.';
     node.parentNode.insertBefore(ad, node.nextSibling);
   }
   if(CD.co[id] && (typeof companyUnlocked !== 'function' || companyUnlocked())){
@@ -2240,7 +2394,7 @@ var numBtn = document.getElementById('numToggle');
 if(numBtn){
   numBtn.addEventListener('click', function(){
     var on = document.body.classList.toggle('charts-only');
-    numBtn.textContent = on ? 'Tables: Off' : 'Tables: On';
+    numBtn.textContent = on ? 'Chart tables: Off' : 'Chart tables: On';
     numBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
 }
