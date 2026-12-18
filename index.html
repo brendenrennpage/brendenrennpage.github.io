@@ -1147,6 +1147,9 @@ var LOCK_SECTIONS = {
     blurb: 'Paid wiki: the concepts pages — The Test, Boom Meter, Bloc Network, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates. Figure is free.'
   }
 };
+/* Owner passphrase: SHA-256 hash only, never the passphrase itself.
+   Entering it in either lock form unlocks both sections. */
+var OWNER_HASH = '569b04aa19805c952caf0f91321d9827a1016846aa98e3412a114fb0cdfe22ff';
 var LOCKED_PAGES = {};
 ['brendentest','boommeter','notation','ownershipweb','anthropic','satellite','memory','gates']
  .forEach(function(id){ LOCKED_PAGES[id] = 'concepts'; });
@@ -1456,7 +1459,15 @@ function render(){
     var finishUnlock = function(sec, email){
       rememberAccessEmail(email);
       var y = window.scrollY || 0;
-      try{ localStorage.setItem(LOCK_SECTIONS[sec].store, '1'); sessionStorage.setItem('mpw-unlocked-'+id, '1'); }catch(ex){}
+      try{
+        if(sec === 'owner'){
+          localStorage.setItem(LOCK_SECTIONS.companies.store, '1');
+          localStorage.setItem(LOCK_SECTIONS.concepts.store, '1');
+        } else {
+          localStorage.setItem(LOCK_SECTIONS[sec].store, '1');
+        }
+        sessionStorage.setItem('mpw-unlocked-'+id, '1');
+      }catch(ex){}
       buildSidebar();
       render();
       if(typeof enhance === 'function') enhance();
@@ -1511,6 +1522,14 @@ function render(){
       }
       if(lockSubmit){ lockSubmit.disabled = true; lockSubmit.textContent = 'Checking…'; }
       sha256Hex(entered).then(function(hex){
+        if(hex === OWNER_HASH){
+          // Owner passphrase: unlock both sections on this device, and
+          // record both in the ledger so email-only unlock works later.
+          return Promise.all([
+            recordAccess(email, 'companies').catch(function(){ return null; }),
+            recordAccess(email, 'concepts').catch(function(){ return null; })
+          ]).then(function(){ finishUnlock('owner', email); });
+        }
         if(hex === LOCK_SECTIONS[sec].hash){
           // Correct code: record access to this email in the ledger,
           // then unlock. If the ledger write fails (for example the
