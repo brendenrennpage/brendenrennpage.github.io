@@ -4,7 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/jpeg" href="/images/monkey-pig-index-backtest-chart.jpg" />
+<meta name="theme-color" content="#07142f" />
 <title>Monkey Pig Index — Ten Companies Ranked by EBITA | Brenden Renn</title>
 <meta name="description" content="Monkey Pig Index by Brenden Renn: ten AI/data-center companies (Nvidia, Apple, Micron, Alphabet, TSMC, Intel, Tesla, Microsoft, Verizon, AT&T) ranked by EBITA." />
 <meta name="author" content="Brenden Renn" />
@@ -388,6 +389,24 @@ table.data tr:hover td{background:rgba(255,255,255,.028)}
 @media (max-width:640px){.acc-toggle{font-size:1.18rem;padding:.95rem .1rem;min-height:3rem}.acc-arrow{font-size:1.45rem}}
 @media (prefers-reduced-motion:reduce){.acc-arrow,.acc-body{transition:none!important}}
 @media print{.acc-body{display:block!important;height:auto!important}.acc-arrow{display:none}.acc-toggle{color:#111;padding:.6rem 0}}
+
+/* Quality pass Dec 17, 2026 */
+.skiplink{position:absolute;left:-9999px;top:0;background:#fff;color:#07142f;padding:.6rem 1rem;z-index:100}
+.skiplink:focus{left:.5rem;top:.5rem}
+input[aria-invalid="true"],textarea[aria-invalid="true"]{outline:2px solid var(--bad)!important;outline-offset:1px}
+.figure-count{text-align:right;margin:.25rem 0 0}
+@media (max-width:640px){
+ .topbar{gap:.55rem;padding:.65rem .8rem}
+ .topbar .brand{flex:1 1 auto}
+ .searchwrap{order:3;flex:1 1 100%;max-width:none}
+ table.data{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ table.data th,table.data td{white-space:normal}
+ .holderrow{grid-template-columns:1.6rem 1fr}
+ .holdershares{grid-column:2;text-align:left;white-space:normal}
+ .holderbar{grid-column:2/3}
+ .buybtn{width:100%;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script type="application/json" id="monkey-pig-shares">{"NVDA":10,"MSFT":9,"AAPL":8,"GOOGL":7,"MU":6,"TSM":5,"VZ":4,"T":3,"TSLA":2,"INTC":1}</script>
 <script type="application/ld+json">
@@ -395,12 +414,13 @@ table.data tr:hover td{background:rgba(255,255,255,.028)}
 </script>
 </head>
 <body>
+<a class="skiplink" href="#article">Skip to content</a>
 <div class="topbar">
-  <button class="menuBtn" id="menuBtn" aria-label="Toggle contents menu">☰ Contents</button>
+  <button class="menuBtn" id="menuBtn" aria-label="Toggle contents menu" aria-controls="sidebar" aria-expanded="false">☰ Contents</button>
   <div class="brand">Monkey Pig Wiki</div>
   <div class="searchwrap">
-    <input id="search" type="search" placeholder="Search the wiki…" aria-label="Search the wiki" />
-    <div class="searchresults" id="searchResults"></div>
+    <input id="search" type="search" placeholder="Search the wiki…" aria-label="Search the wiki" aria-controls="searchResults" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <div class="searchresults" id="searchResults" aria-live="polite"></div>
   </div>
   <button class="menuBtn" id="numToggle" aria-pressed="false" title="Show or hide the detailed data tables under the charts">Tables: On</button>
 </div>
@@ -579,12 +599,13 @@ body:'<p><b>Figure is the name of the best by test theory we were able to devise
 '<p>Think your ratio can beat even split — or beat Figure? That is exactly what the form below is for. State which companies get what share of the money, why, and what result would prove your idea wrong. A theory with no way to fail is not a theory.</p>'+
 '<h2>Submit your best idea</h2><p>Got a ratio, a rule, or a theory that beats even split? Put it here with your email.</p>'+
 '<form class="figureform" id="figureForm"><label for="figureEmail">Your email</label>'+
-'<div class="lockrow"><input id="figureEmail" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@example.com" /></div>'+
+'<div class="lockrow"><input id="figureEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="200" placeholder="you@example.com" aria-describedby="figureHelp figureStatus" /></div>'+
 '<label for="figureTheory">Your theory</label>'+
-'<textarea id="figureTheory" name="theory" rows="6" required maxlength="2000" placeholder="Which companies get what share of the money, and why? What would prove it wrong?"></textarea>'+
+'<textarea id="figureTheory" name="theory" rows="6" required maxlength="2000" placeholder="Which companies get what share of the money, and why? What would prove it wrong?" aria-describedby="figureHelp figureCount figureStatus"></textarea>'+
+'<p class="small figure-count" id="figureCount" aria-live="polite">0 / 2,000 characters</p>'+
 '<div class="lockrow"><button class="unlockbtn" type="submit">Submit theory</button></div>'+
 '<p class="figure-status" id="figureStatus" role="status" aria-live="polite"></p>'+
-'<p class="small">Your email is stored with your submission so we can contact you; it is never shown publicly. Your theory appears below after approval.</p></form>'+
+'<p class="small" id="figureHelp">Your email is stored with your submission so we can contact you; it is never shown publicly. Your theory appears below after approval.</p></form>'+
 '<h2>Submitted theories</h2><div id="figurePosts"><p class="small">Loading submitted theories…</p></div>' };
 
 </script>
@@ -1106,12 +1127,12 @@ function validAccessEmail(email){
 function lockFormHTML(sec){
   return '<form class="lockform" id="lockForm" data-lock-section="' + sec + '" data-lock-mode="code">' +
     '<div class="lockfield"><label for="lockEmail">Email</label>' +
-    '<div class="lockrow"><input id="lockEmail" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="you@example.com" value="' + escAttr(storedAccessEmail()) + '" /></div></div>' +
+    '<div class="lockrow"><input id="lockEmail" type="email" inputmode="email" aria-describedby="lockPrivacy lockErr" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="you@example.com" value="' + escAttr(storedAccessEmail()) + '" /></div></div>' +
     '<div class="lockfield" id="lockCodeWrap"><label for="lockKey">Access code</label>' +
-    '<div class="lockrow"><input id="lockKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your access code" /></div></div>' +
+    '<div class="lockrow"><input id="lockKey" type="text" aria-describedby="lockPrivacy lockErr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your access code" /></div></div>' +
     '<div class="lockrow"><button class="unlockbtn" id="lockSubmit" type="submit">Unlock</button></div>' +
-    '<button class="locktoggle" id="lockModeToggle" type="button">Already unlocked? Enter email only</button>' +
-    '<p class="lockprivacy">First time: enter your email and access code, and we record that this email holds this access. Later, on any device, your email alone unlocks it. Your email is recorded on our server only as a one-way hash; the plain email is never stored there or shown publicly. This device remembers it to save typing.</p>' +
+    '<button class="locktoggle" id="lockModeToggle" type="button" aria-pressed="false">Already unlocked? Enter email only</button>' +
+    '<p class="lockprivacy" id="lockPrivacy">First time: enter your email and access code, and we record that this email holds this access. Later, on any device, your email alone unlocks it. Your email is recorded on our server only as a one-way hash; the plain email is never stored there or shown publicly. This device remembers it to save typing.</p>' +
     '<p class="lockerr" id="lockErr" role="alert"></p></form>';
 }
 function accessDocId(email, sec){
@@ -1279,7 +1300,7 @@ function lockPanelHTML(id){
   return '<div class="lockpanel"><h2>' + LOCK_SVG + 'This page is locked</h2>' +
     '<p>' + cfg.blurb + '</p>' +
     '<p>Buy once, enter your email and access code the first time, and Concepts access is recorded to that email. After that, your email alone unlocks ' + cfg.name + ' on any device. The code is never spent. This Concepts code ($10) unlocks the standalone concept pages only. Company-page subheadings need the separate Company Access code ($10); company introductions and graphs are free.</p>' +
-    '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get the access token — $10</a>' +
+    '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get Concepts access — $10</a>' +
     lockFormHTML(sec) + '</div>';
 }
 var ORDER = [
@@ -1315,6 +1336,8 @@ function render(){
   html += '<div class="foot">PROVEN = filing · REPORTED = secondary source' + ((typeof CD !== "undefined" && CD.co && CD.co[id]) ? '' : ' · n/r = not reported') + '. <a href="#/sources" data-page="sources">Sources and Labels</a>. Not trading advice.</div>';
   if(id === 'home'){ html += '<div class="home-footer"><a href="https://brendenrennpage.github.io/about.html" target="_blank" rel="noopener">About the author</a><span class="hf-sep">·</span><a href="#/whitepaper" data-page="whitepaper">White paper</a></div>'; }
   var el = document.getElementById('article'); el.innerHTML = html;
+  el.querySelectorAll('table.data th').forEach(function(th){ if(!th.hasAttribute('scope')) th.setAttribute('scope','col'); });
+  el.querySelectorAll('.infobox th').forEach(function(th){ if(!th.hasAttribute('scope')) th.setAttribute('scope','row'); });
   var lockForm = el.querySelector('#lockForm');
   if(lockForm){
     var lockEmail = lockForm.querySelector('#lockEmail');
@@ -1343,6 +1366,7 @@ function render(){
         var emailOnly = lockForm.getAttribute('data-lock-mode') !== 'email';
         lockForm.setAttribute('data-lock-mode', emailOnly ? 'email' : 'code');
         if(lockCodeWrap) lockCodeWrap.style.display = emailOnly ? 'none' : '';
+        lockToggle.setAttribute('aria-pressed', emailOnly ? 'true' : 'false');
         lockToggle.textContent = emailOnly
           ? 'Have an access code? Enter email + code'
           : 'Already unlocked? Enter email only';
@@ -1501,16 +1525,23 @@ function render(){
     };
     loadFigurePosts();
     if(figureForm){
+      var figureTheoryEl = el.querySelector('#figureTheory');
+      var figureCountEl = el.querySelector('#figureCount');
+      if(figureTheoryEl && figureCountEl){ figureTheoryEl.addEventListener('input', function(){ figureCountEl.textContent = figureTheoryEl.value.length.toLocaleString() + ' / 2,000 characters'; }); }
       figureForm.addEventListener('submit', function(e){
         e.preventDefault();
-        var email = el.querySelector('#figureEmail').value.trim();
-        var theory = el.querySelector('#figureTheory').value.trim();
+        var emailEl = el.querySelector('#figureEmail'); var theoryEl = el.querySelector('#figureTheory');
+        var email = emailEl.value.trim().toLowerCase();
+        var theory = theoryEl.value.trim();
+        emailEl.removeAttribute('aria-invalid'); theoryEl.removeAttribute('aria-invalid');
         if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200){
           setFigureStatus('Enter a valid email address (200 characters or fewer).');
+          emailEl.setAttribute('aria-invalid','true'); emailEl.focus();
           return;
         }
         if(!theory || theory.length > 2000){
           setFigureStatus('Enter your theory (2,000 characters or fewer).');
+          theoryEl.setAttribute('aria-invalid','true'); theoryEl.focus();
           return;
         }
         var btn = figureForm.querySelector('button[type="submit"]');
@@ -1529,7 +1560,7 @@ function render(){
           return res.json();
         }).then(function(){
           setFigureStatus('Submitted. Your theory will appear below after approval.');
-          figureForm.reset();
+          figureForm.reset(); if(figureCountEl) figureCountEl.textContent = '0 / 2,000 characters';
         }).catch(function(){
           setFigureStatus('Submission failed — please try again, and keep a copy of your idea.');
         }).then(function(){
@@ -1545,13 +1576,13 @@ function render(){
   if(heads.length > 2){
     var toc = document.createElement('div'); toc.className='toc';
     var ol = '<div class="toc-t">Contents</div><ul>';
-    heads.forEach(function(h,i){ h.id = 'sec'+i; ol += '<li><a href="#/'+id+'/sec'+i+'" data-anchor="sec'+i+'">'+h.textContent+'</a></li>'; });
+    heads.forEach(function(h,i){ h.id = 'sec'+i; ol += '<li><a href="#/'+id+'/sec'+i+'" data-anchor="sec'+i+'">'+escHtml(h.textContent)+'</a></li>'; });
     toc.innerHTML = ol + '</ul>';
     var firstP = el.querySelector('p');
     if(firstP && firstP.nextSibling) el.insertBefore(toc, firstP.nextSibling); else el.appendChild(toc);
   }
   document.querySelectorAll('[data-nav]').forEach(function(a){ a.classList.toggle('active', a.getAttribute('data-nav')===id); });
-  sidebar.classList.remove('open');
+  sidebar.classList.remove('open'); var mb=document.getElementById('menuBtn'); if(mb) mb.setAttribute('aria-expanded','false');
   var anchor = hashAnchor();
   if(anchor){
     // Deep link to a section (e.g. a Contents link opened in a new tab):
@@ -1568,7 +1599,8 @@ document.addEventListener('click', function(e){
   if(t){ e.preventDefault(); var aid = t.getAttribute('data-anchor'); var s = document.getElementById(aid); if(s) s.scrollIntoView({behavior:'smooth'}); try{ history.pushState(null,'','#/'+currentId()+'/'+aid); }catch(err){} }
 });
 window.addEventListener('hashchange', render);
-document.getElementById('menuBtn').addEventListener('click', function(){ sidebar.classList.toggle('open'); });
+document.getElementById('menuBtn').addEventListener('click', function(){ var open=sidebar.classList.toggle('open'); this.setAttribute('aria-expanded', open?'true':'false'); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ sidebar.classList.remove('open'); var mb=document.getElementById('menuBtn'); if(mb) mb.setAttribute('aria-expanded','false'); searchBox.classList.remove('open'); } });
 var searchInput = document.getElementById('search'); var searchBox = document.getElementById('searchResults');
 function plainText(html){ var d=document.createElement('div'); d.innerHTML=html; return d.textContent; }
 searchInput.addEventListener('input', function(){
@@ -1576,8 +1608,8 @@ searchInput.addEventListener('input', function(){
   if(q.length < 2){ searchBox.classList.remove('open'); searchBox.innerHTML=''; return; }
   var hits = [];
   Object.keys(P).forEach(function(id){ if(pageLocked(id)) return; var pg=P[id]; var sbody=bodyForSearch(id, pg); var txt=(pg.title+' '+plainText(sbody)).toLowerCase(); if(txt.indexOf(q)>-1){ var idx=txt.indexOf(q); var snip=plainText(sbody).slice(Math.max(0,idx-60), idx+110); hits.push({id:id,title:pg.title,snip:snip}); } });
-  if(!hits.length){ searchBox.innerHTML='<button type="button">No pages match “'+searchInput.value.trim()+'”</button>'; }
-  else { searchBox.innerHTML = hits.slice(0,10).map(function(h){ return '<button type="button" data-page="'+h.id+'"><b>'+h.title+'</b><small>…'+h.snip+'…</small></button>'; }).join(''); }
+  if(!hits.length){ searchBox.innerHTML='<button type="button">No pages match “'+escHtml(searchInput.value.trim())+'”</button>'; }
+  else { searchBox.innerHTML = hits.slice(0,10).map(function(h){ return '<button type="button" data-page="'+h.id+'"><b>'+escHtml(h.title)+'</b><small>…'+escHtml(h.snip)+'…</small></button>'; }).join(''); }
   searchBox.classList.add('open');
 });
 searchInput.addEventListener('keydown', function(e){ if(e.key==='Enter'){ var first=searchBox.querySelector('[data-page]'); if(first){ location.hash='#/'+first.getAttribute('data-page'); searchBox.classList.remove('open'); } } });
@@ -2139,7 +2171,7 @@ function enhance(){
   else if(id === 'memory'){
     var mm = CD.co.micron.margin;
     panel = panelHTML([
-      cardHTML(regCard({ kind:"time", title:"Why the shortage lifts Micron — its margin, year by year", take:"Scarce memory: seller names the price. Micron margin −9.1% (2023) → 80.7% (2026); Apple gets squeezed.", views:["line","bars","table"], defView:"line", unit:"%", data:mm, note:"Micron page, Profitability. Shortage test still OPEN." }))
+      cardHTML(regCard({ kind:"time", title:"Why the shortage lifts Micron — its margin, year by year", take:"Scarce memory: seller names the price. Micron margin −9.1% (2023) → 80.7% (2026); Apple gets squeezed.", views:["line","bars","table"], defView:"line", unit:"%", data:mm, note:"Micron page, Profitability. Supply-ramping signal fired Dec 17, 2026." }))
     ], 'The seller’s margin. Test and timelines below.');
   }
   else if(id === 'gates'){
@@ -2412,6 +2444,7 @@ enhance();
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode())) {
+      if (node.parentNode && /^(SCRIPT|STYLE)$/.test(node.parentNode.nodeName)) continue;
       if (/\$[\d,]+\.\d{2}\s*(B|billion)/.test(node.nodeValue) &&
           /total|combined/i.test(node.nodeValue)) {
         node.nodeValue = node.nodeValue.replace(
@@ -2427,6 +2460,7 @@ enhance();
         live = d;
         apply();
         if (typeof render === "function") render(); // repaint charts with live CD
+        if (typeof enhance === "function") enhance(); // restore charts/accordion render() rebuilt
         apply();
       })
       .catch(function () { /* keep hardcoded fallback values */ });
