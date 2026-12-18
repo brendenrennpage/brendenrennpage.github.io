@@ -960,9 +960,9 @@ body:
 '<p>The wiki holds the research. EBITA is earnings before interest, taxes and amortization: operating income plus amortization where the filing separates it; where it does not (Micron, TSMC, Tesla), operating income alone, labelled as such. The index is ranked, not weighted — rank alone decides shares 10 to 1: no extra for market size, none left out for small EBITA. The index value is shares × closing price, summed: no divisor, percentage or dollar sign. Base value 18,203.24 at the December 1, 2026 close. New filings can change the rank; prices move the value daily. A figure not retrieved is labelled as such, never made up.</p>'+
 '<p>That memory is the product. Charts come first, because long lists of numbers are hard to read; the numbers stay, for the people who want them. Why these ten? One chain of spending links them: TSMC and Intel make chips, Nvidia designs data-center processors, Micron supplies memory, Microsoft and Alphabet sell cloud, Apple sells devices, Tesla builds vehicles, Verizon and AT&amp;T run networks. Their filings show where spending lands and who earns from it. The top six each reported over $90 billion of twelve-month EBITA; the bottom two, under $4 billion each.</p>'+
 '<p>A number without its story can mean the opposite of what it seems, so read dollars first, rank second, index value last. Rank does not say a stock is cheap or earnings will last: EBITA is not cash or final profit — it leaves out interest, taxes and (where separated) amortization, while depreciation counts — and high rank can sit beside heavy debt or spending. Ten is narrow, several depend on the same data-center spending, and filings arrive after the fact and can be restated.</p>'+
-'<p>The wiki is value forward — News hyper focused on specific companies, ten only and deep, not market-wide news: the home page and index, the ten company pages, the aggregate page, Sources and Labels, this white paper and the author page are free and give real value first; two paid products sit behind them, sold through Gumroad:</p>'+
-'<table class="data"><tr><th>Product</th><th class="num">Price</th><th>What you get</th></tr><tr><td>Spreadsheet data</td><td class="num">$50</td><td>The underlying company data as a spreadsheet file. <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">brendenren.gumroad.com/l/lapedb</a></td></tr><tr><td>Concepts</td><td class="num">$10</td><td>Access to the concept pages and to the Concepts section (The Test and buy/sell theories) on each company page, including the tests in this paper. <a href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">brendenren.gumroad.com/l/vpnwv</a></td></tr></table>'+
-'<p>Together: $60 ($50 + $10), checkout through Gumroad. Check the product page; prices and contents can change. Start free. Paying buys research material, not a recommendation, prediction or promise.</p>'+
+'<p>The wiki is value forward — News hyper focused on specific companies, ten only and deep, not market-wide news: the home page and index, each company page’s introduction and its tables and graphs, the aggregate page, Sources and Labels, this white paper and the author page are free and give real value first; three paid products sit behind them, sold through Gumroad:</p>'+
+'<table class="data"><tr><th>Product</th><th class="num">Price</th><th>What you get</th></tr><tr><td>Spreadsheet data</td><td class="num">$50</td><td>The underlying company data as a spreadsheet file. <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">brendenren.gumroad.com/l/lapedb</a></td></tr><tr><td>Company Access</td><td class="num">$10</td><td>Access to the locked contents under every subheading on the ten company pages — spending, profitability, financial position, operations, guidance, biggest holders, stakes, Concepts (The Test and buy/sell theories), notes and sources. The introduction and the tables and graphs above the subheadings stay free. <a href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">brendenren.gumroad.com/l/iswbmv</a></td></tr><tr><td>Concepts</td><td class="num">$10</td><td>Access to the concept pages, including the tests in this paper. <a href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">brendenren.gumroad.com/l/vpnwv</a></td></tr></table>'+
+'<p>Together: $70 ($50 + $10 + $10), checkout through Gumroad. Check the product page; prices and contents can change. Start free. Paying buys research material, not a recommendation, prediction or promise.</p>'+
 '<h2>API</h2>'+
 '<p>The API is future and planned, not built; no price or date promised. If built, it would expose what the wiki already shows — ranking, index value and underlying company data — for software to read. Until then, wiki and spreadsheet are the product.</p>'+
 '<h2>Conclusion</h2>'+
@@ -972,27 +972,31 @@ body:
 </script>
 <script>
 /* ===== Access-token paywall =====
-   Dec 17, 2026: the company pages are free. What stays paid is Concepts —
-   the concepts pages, plus the Concepts section (The Test + Buy sell
-   theories) on each company page, which is stripped out of the rendered
-   page until unlocked. Only the SHA-256 hash of each key lives here —
+   Dec 17, 2026 (evening, supersedes the free-company-pages setup):
+   Company Access unlocks the locked contents under every subheading on
+   the ten company pages — not the whole page. Each company page's
+   generic introduction and the tables and graphs above the subheadings
+   stay free; the subheading contents (Concepts included) are stripped
+   out of the rendered page until unlocked. The concepts pages stay
+   locked as before. Only the SHA-256 hash of each key lives here —
    never the key itself. A correct key is remembered on this device
-   (localStorage). The key is held, never spent. The earlier company-pages
-   key is still accepted for Concepts so existing buyers are not stranded. */
+   (localStorage). The key is held, never spent. Either key — Company
+   Access (primary) or Concepts — opens both locked areas, so existing
+   buyers are not stranded. */
 var LOCK_SECTIONS = {
   companies: {
     hash: '315fb45c24286c3f07fba122d0012bbddbb4391dab93096cf9af108310e6d705',
     url: 'https://brendenren.gumroad.com/l/iswbmv',
     store: 'mpw-unlock-companies',
-    name: 'concepts',
-    blurb: 'Paid wiki: the concepts pages and the Concepts section on each company page.'
+    name: 'Company Access',
+    blurb: 'Paid wiki: the locked contents under every subheading on the ten company pages.'
   },
   concepts: {
     hash: '223da3ef46b9730f93bdefdbf5fb7d0a7c9ba5c172c09d1853952f3833cb9e5d',
     url: 'https://brendenren.gumroad.com/l/vpnwv',
     store: 'mpw-unlock-concepts',
     name: 'concepts',
-    blurb: 'Paid wiki: the concepts pages — Brenden Test, Boom Meter, Notation, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates, Figure — and the Concepts section (The Test and buy/sell theories) on each company page.'
+    blurb: 'Paid wiki: the concepts pages — Brenden Test, Boom Meter, Notation, Ownership Web, Anthropic, Satellite Joint Venture, Memory Shortage, Tesla Three Gates, Figure.'
   }
 };
 var LOCKED_PAGES = {};
@@ -1008,32 +1012,42 @@ function pageLocked(id){
   return !!sec && !conceptsUnlocked();
 }
 function conceptsUnlocked(){
-  // Either key opens Concepts: the concepts key, or the earlier
-  // company-pages key (device flag or key entered below).
+  // Either key opens both locked areas: Company Access (primary for the
+  // company subheadings) or Concepts (device flag or key entered below).
   return sectionUnlocked('concepts') || sectionUnlocked('companies');
 }
-function conceptsLockPanelHTML(){
-  var cfg = LOCK_SECTIONS.concepts;
-  return '<div class="lockpanel"><h2>' + LOCK_SVG + 'This section is locked</h2>' +
-    '<p>The Concepts section — The Test and the buy/sell theories for this company, personal theories tracked against filings — is part of the paid concepts access. The rest of this company page is free.</p>' +
-    '<p>Buy once, paste your key, and Concepts stays unlocked on this device. The key is never spent.</p>' +
-    '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get the access token — $10</a>' +
-    '<form class="lockform" id="lockForm" data-lock-section="concepts"><label for="lockKey">Already have your key? Paste it here</label>' +
+function companyUnlocked(){ return conceptsUnlocked(); }
+function companyLockPanelHTML(){
+  var cfg = LOCK_SECTIONS.companies;
+  return '<div class="lockpanel"><h2>' + LOCK_SVG + 'These sections are locked</h2>' +
+    '<p>Company Access unlocks the contents under every subheading on this page — spending, profitability, financial position, operations, guidance, biggest holders, stakes, Concepts (The Test and the buy/sell theories), notes and sources. The introduction and the tables and graphs above stay free.</p>' +
+    '<p>Buy once, paste your key, and the company pages stay unlocked on this device. The key is never spent.</p>' +
+    '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get Company Access — $10</a>' +
+    '<form class="lockform" id="lockForm" data-lock-section="companies"><label for="lockKey">Already have your key? Paste it here</label>' +
     '<div class="lockrow"><input id="lockKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your access key" />' +
     '<button class="unlockbtn" type="submit">Unlock</button></div>' +
     '<p class="lockerr" id="lockErr" role="alert"></p></form></div>';
 }
 function bodyForDisplay(id, pg){
-  // Company pages are free, but their Concepts section is paid: when
-  // locked, cut it out of the HTML entirely (lock panel in its place)
-  // so the text is not in the rendered page or in search snippets.
-  if(COMPANY_PAGES.indexOf(id) === -1 || conceptsUnlocked()) return pg.body;
-  return pg.body.replace(/<h2>Concepts<\/h2>[\s\S]*?(?=<h2>|$)/,
-    '<h2>Concepts</h2>' + conceptsLockPanelHTML());
+  // Company Access: the introduction (everything before the first
+  // subheading) is free. When locked, the contents under every
+  // subheading are cut out of the HTML entirely — subheading titles
+  // stay as the teaser, one lock panel sits in the first section — so
+  // the locked text is not in the rendered page or in search snippets.
+  if(COMPANY_PAGES.indexOf(id) === -1 || companyUnlocked()) return pg.body;
+  var first = pg.body.indexOf('<h2>');
+  if(first === -1) return pg.body;
+  var heads = pg.body.slice(first).match(/<h2>[\s\S]*?<\/h2>/g) || [];
+  return pg.body.slice(0, first) + heads.map(function(h, i){
+    return h + (i === 0 ? companyLockPanelHTML() : '');
+  }).join('');
 }
 function bodyForSearch(id, pg){
-  if(COMPANY_PAGES.indexOf(id) === -1 || conceptsUnlocked()) return pg.body;
-  return pg.body.replace(/<h2>Concepts<\/h2>[\s\S]*?(?=<h2>|$)/, '<h2>Concepts</h2>');
+  if(COMPANY_PAGES.indexOf(id) === -1 || companyUnlocked()) return pg.body;
+  var first = pg.body.indexOf('<h2>');
+  if(first === -1) return pg.body;
+  var heads = pg.body.slice(first).match(/<h2>[\s\S]*?<\/h2>/g) || [];
+  return pg.body.slice(0, first) + heads.join('');
 }
 var LOCK_SVG = '<svg class="lockicon" width="11" height="13" viewBox="0 0 11 13" fill="none" aria-hidden="true"><rect x="1" y="5.5" width="9" height="6.5" fill="currentColor"/><path d="M3 5.5V4a2.5 2.5 0 0 1 5 0v1.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
 function sha256HexSync(ascii){
@@ -1104,8 +1118,9 @@ function sha256Hex(str){
 }
 var BUY_ROW = '<div class="buyrow">' +
   '<a class="buybtn" href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">Get the spreadsheet data — $50</a>' +
+  '<a class="buybtn" href="https://brendenren.gumroad.com/l/iswbmv" target="_blank" rel="noopener">Unlock Company Access — $10</a>' +
   '<a class="buybtn" href="https://brendenren.gumroad.com/l/vpnwv" target="_blank" rel="noopener">Unlock Concepts — $10</a></div>' +
-  '<p class="small">Company pages are free. Both paid products together: $60.</p>';
+  '<p class="small">Company introductions and graphs are free; the subheadings unlock with Company Access. All three paid products together: $70.</p>';
 function escHtml(s){
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -1125,7 +1140,7 @@ function lockPanelHTML(id){
   var cfg = LOCK_SECTIONS[sec];
   return '<div class="lockpanel"><h2>' + LOCK_SVG + 'This page is locked</h2>' +
     '<p>' + cfg.blurb + '</p>' +
-    '<p>Buy once, paste your key, and ' + cfg.name + ' stays unlocked on this device. The key is never spent. The company pages themselves are free.</p>' +
+    '<p>Buy once, paste your key, and ' + cfg.name + ' stays unlocked on this device. The key is never spent. Company introductions and graphs are free; their subheadings unlock with Company Access.</p>' +
     '<a class="buybtn" href="' + cfg.url + '" target="_blank" rel="noopener">Get the access token — $10</a>' +
     '<form class="lockform" id="lockForm" data-lock-section="concepts"><label for="lockKey">Already have your key? Paste it here</label>' +
     '<div class="lockrow"><input id="lockKey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your access key" />' +
@@ -1143,7 +1158,7 @@ var ORDER = [
 var sidebar = document.getElementById('sidebar');
 function buildSidebar(){
   var sbHtml = '';
-  ORDER.forEach(function(g){ sbHtml += '<h4>'+g[0]+'</h4>'; g[1].forEach(function(it){ sbHtml += '<a href="#/'+it[0]+'" data-page="'+it[0]+'" data-nav="'+it[0]+'">'+it[1]+(it[2]?' <span class="tk">'+it[2]+'</span>':'')+(pageLocked(it[0])?LOCK_SVG:'')+'</a>'; }); });
+  ORDER.forEach(function(g){ sbHtml += '<h4>'+g[0]+'</h4>'; g[1].forEach(function(it){ sbHtml += '<a href="#/'+it[0]+'" data-page="'+it[0]+'" data-nav="'+it[0]+'">'+it[1]+(it[2]?' <span class="tk">'+it[2]+'</span>':'')+((pageLocked(it[0]) || (COMPANY_PAGES.indexOf(it[0]) > -1 && !companyUnlocked()))?LOCK_SVG:'')+'</a>'; }); });
   sidebar.innerHTML = sbHtml;
 }
 buildSidebar();
@@ -1819,6 +1834,13 @@ function enhance(){
   var node = holder.firstChild;
   if(firstH2) art.insertBefore(node, firstH2); else art.appendChild(node);
   if(CD.co[id]){
+    // Subtle spreadsheet ad directly under the tables/graphs on display.
+    var ad = document.createElement('p');
+    ad.className = 'small';
+    ad.innerHTML = 'To obtain the data used for these graphs you can click <a href="https://brendenren.gumroad.com/l/lapedb" target="_blank" rel="noopener">here</a>.';
+    node.parentNode.insertBefore(ad, node.nextSibling);
+  }
+  if(CD.co[id] && (typeof companyUnlocked !== 'function' || companyUnlocked())){
     var exHtml=extraCard(id);
     var stakesH2=[].slice.call(art.querySelectorAll('h2')).filter(function(h){return h.textContent.trim()==='Stakes It Holds';})[0];
     if(exHtml && stakesH2){
