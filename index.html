@@ -481,6 +481,10 @@ h1.article{text-transform:none}
 }
 p,li{overflow-wrap:break-word}
 .sidebar-close{display:none;margin-bottom:1rem}@media(max-width:860px){.sidebar-close{display:inline-flex}}
+.company-logo{margin:1rem 0 1.2rem;width:min(520px,calc(100% - 340px));background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.company-logo img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain;background:#fff;padding:1.4rem 2rem;box-sizing:border-box}
+.company-logo figcaption{padding:.55rem .9rem;background:#fff;color:#111;font-size:.9rem;text-align:center}
+@media(max-width:860px){.company-logo{width:100%}}
 </style>
 <script type="application/json" id="monkey-pig-shares">{"NVDA":10,"MSFT":9,"AAPL":8,"GOOGL":7,"MU":6,"TSM":5,"VZ":4,"T":3,"TSLA":2,"INTC":1}</script>
 <script type="application/ld+json">
@@ -1210,6 +1214,7 @@ function render(){
   document.title = pg.title + ' — Monkey Pig Wiki';
   var crumb = (id==='home') ? '' : '<p class="breadcrumb"><a href="#/home" data-page="home">Home</a> / ' + escHtml(pg.cat||'') + ' / ' + escHtml(pg.title) + '</p>';
   var html = crumb + '<h1 class="article">'+pg.title+'</h1><div class="tagline">'+(pg.tag||'')+'</div>';
+  if(COMPANY_PAGES.indexOf(id) > -1){ html += '<figure class="company-logo"><img src="images/logos/'+id+'-logo.svg" alt="'+escHtml(pg.title)+' logo" width="1200" height="400" /><figcaption>'+escHtml(pg.title)+' logo</figcaption></figure>'; }
   if(unknownHash()) html += '<div class="successbanner" role="status">That page does not exist here. This wiki covers ten companies — start with the ranking below.</div>';
   try{ if(sessionStorage.getItem('mpw-unlocked-'+id)){ html += '<div class="successbanner" role="status">Unlocked. The full page is open below.</div>'; sessionStorage.removeItem('mpw-unlocked-'+id); } }catch(ex){}
   if(pageLocked(id)){
@@ -1505,8 +1510,14 @@ function render(){
     var ol = '<div class="toc-t">Contents</div><ul>';
     heads.forEach(function(h,i){ h.id = 'sec'+i; ol += '<li><a href="#/'+id+'/sec'+i+'" data-anchor="sec'+i+'">'+escHtml(h.textContent)+'</a></li>'; });
     toc.innerHTML = ol + '</ul><button type="button" class="expandall" id="expandAll">Expand all sections</button>'; toc.setAttribute('role','navigation'); toc.setAttribute('aria-label','On this page');
-    var firstP = el.querySelector('p');
-    if(firstP && firstP.nextSibling) el.insertBefore(toc, firstP.nextSibling); else el.appendChild(toc);
+    var tocAfter = null;
+    if(COMPANY_PAGES.indexOf(id) > -1){
+      var paras = [].slice.call(el.querySelectorAll('p:not(.breadcrumb)'));
+      tocAfter = paras.filter(function(x){ return x.classList.contains('small'); })[0] || paras[0] || el.querySelector('.company-logo');
+    } else {
+      tocAfter = el.querySelector('p:not(.breadcrumb)');
+    }
+    if(tocAfter && tocAfter.nextSibling) el.insertBefore(toc, tocAfter.nextSibling); else el.appendChild(toc);
   }
   var expandBtn = el.querySelector('#expandAll');
   if(expandBtn) expandBtn.addEventListener('click', function(){
