@@ -82,6 +82,7 @@ p{margin:.55rem 0}
 <div class="chess-selector" role="group" aria-label="Choose variation">
 <button type="button" id="chess-line-magnus" aria-pressed="true">Variation 1: Magnus Exchange Variation</button>
 <button type="button" id="chess-line-c4" aria-pressed="false">Variation 2: 4.c4</button>
+<button type="button" id="chess-line-nf3" aria-pressed="false">Variation 3: 4.Nf3</button>
 </div>
 <div class="chess-layout">
 <div class="chess-board" id="chess-board" role="grid" aria-label="Chess board"></div>
@@ -127,7 +128,17 @@ variation:[["Be7","f8","e7"],["Nf3","g1","f3"],["O-O","e8","g8","h8","f8"],["Bd3
 ["Bxc4","d3","c4"],["Bg4","c8","g4"],["Be3","c1","e3"],["Nc6","b8","c6"],["O-O","e1","g1","h1","f1"]],
 varText:"Variation at move 5: instead of 5... Bb4, Black could play 5... Be7 6. Nf3 O-O 7. Bd3 dxc4 8. Bxc4 Bg4 9. Be3 Nc6 10. O-O.",
 varDone:"Variation done: 5... Be7 6. Nf3 O-O 7. Bd3 dxc4 8. Bxc4 Bg4 9. Be3 Nc6 10. O-O.",
-done:"Done — 14... Ba5. 4.c4 line complete."}};
+done:"Done — 14... Ba5. 4.c4 line complete."},
+nf3:{label:"4.Nf3",varBase:999,
+moves:[
+["e4","e2","e4"],["e6","e7","e6"],["d4","d2","d4"],["d5","d7","d5"],["exd5","e4","d5"],["exd5","e6","d5"],
+["Nf3","g1","f3"],["Nc6","b8","c6"],["Bd3","f1","d3"],["Bd6","f8","d6"],["O-O","e1","g1","h1","f1"],["Nge7","g8","e7"],
+["h3","h2","h3"],["O-O","e8","g8","h8","f8"],["c3","c2","c3"],["h6","h7","h6"],["Re1","f1","e1"],["Bf5","c8","f5"],
+["Bxf5","d3","f5"],["Nxf5","e7","f5"]],
+variation:[],
+varText:"",
+varDone:"",
+done:"Done — 10... Nxf5. 4.Nf3 line complete."}};
 var line=LINES.magnus,MOVES=line.moves,VARIATION=line.variation;
 var GLYPH={K:"\u265A",Q:"\u265B",R:"\u265C",B:"\u265D",N:"\u265E",P:"\u265F"};
 var NAMES={K:"king",Q:"queen",R:"rook",B:"bishop",N:"knight",P:"pawn"};
@@ -171,9 +182,11 @@ ply=0;selected=null;hintSq=null;attempts=0;firstTry=0;completed={};inVariation=f
 function choose(key){line=LINES[key];MOVES=line.moves;VARIATION=line.variation;
 document.getElementById("chess-line-magnus").setAttribute("aria-pressed",key==="magnus"?"true":"false");
 document.getElementById("chess-line-c4").setAttribute("aria-pressed",key==="c4"?"true":"false");
+document.getElementById("chess-line-nf3").setAttribute("aria-pressed",key==="nf3"?"true":"false");
 reset();}
 document.getElementById("chess-line-magnus").onclick=function(){choose("magnus");};
 document.getElementById("chess-line-c4").onclick=function(){choose("c4");};
+document.getElementById("chess-line-nf3").onclick=function(){choose("nf3");};
 boardEl.addEventListener("click",function(e){
 var btn=e.target.closest("[data-sq]");if(!btn||inVariation||ply>=MOVES.length)return;
 var sq=btn.getAttribute("data-sq"),b=currentBoard(),p=b[sq],wantWhite=ply%2===0,m=MOVES[ply];
