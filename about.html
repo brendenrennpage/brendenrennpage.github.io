@@ -67,16 +67,22 @@ p{margin:.55rem 0}
 .chess-panel{font-size:15px}
 .chess-status{font-size:18px;color:#fff;min-height:3.2em}
 .chess-buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
-.chess-buttons button{background:#13295e;color:#fff;border:1px solid #4763a8;border-radius:999px;padding:.55rem .85rem;font-family:inherit;font-size:15px;cursor:pointer;min-height:44px}
-.chess-buttons button:hover{background:#1d3a7d}
+.chess-buttons button,.chess-selector button{background:#13295e;color:#fff;border:1px solid #4763a8;border-radius:999px;padding:.55rem .85rem;font-family:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.chess-buttons button:hover,.chess-selector button:hover{background:#1d3a7d}
+.chess-selector{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
+.chess-selector button[aria-pressed="true"]{background:#d9b45b;color:#07142f;border-color:#d9b45b;font-weight:bold}
 .chess-moves{max-height:240px;overflow:auto;background:rgba(255,255,255,.06);border-radius:8px;padding:.6rem .8rem;font-size:14px;line-height:1.55}
 .chess-moves b{color:#ffd84d}
 .chess-note{background:rgba(255,216,77,.12);border-left:3px solid #ffd84d;padding:.6rem .8rem;border-radius:0 8px 8px 0}
 @media(max-width:700px){.chess-layout{grid-template-columns:1fr}.chess-panel{order:2}.chess-board{max-width:100%}}
 </style>
-<section class="chess-trainer" id="chess-trainer" aria-label="Chess trainer, Magnus Exchange Variation">
-<h2>Chess trainer — Magnus Exchange Variation</h2>
-<p>Guess the next move from Brenden’s Dec 21, 2026 game. Tap the piece, then tap where it goes.</p>
+<section class="chess-trainer" id="chess-trainer" aria-label="French Defense chess trainer">
+<h2>French Defense trainer</h2>
+<p>Guess the next move. Tap the piece, then tap where it goes.</p>
+<div class="chess-selector" role="group" aria-label="Choose variation">
+<button type="button" id="chess-line-magnus" aria-pressed="true">Variation 1: Magnus Exchange Variation</button>
+<button type="button" id="chess-line-c4" aria-pressed="false">Variation 2: 4.c4</button>
+</div>
 <div class="chess-layout">
 <div class="chess-board" id="chess-board" role="grid" aria-label="Chess board"></div>
 <div class="chess-panel">
@@ -92,33 +98,51 @@ p{margin:.55rem 0}
 <div class="chess-moves" id="chess-moves" aria-label="Moves played"></div>
 </div>
 </div>
-<p class="chess-note" id="chess-variation" hidden><strong>Variation at move 18:</strong> instead of 18. Qxd3, White could play 18. Nc4 Qxc3 19. Rxc3 b5.
+<p class="chess-note" id="chess-variation" hidden><span id="chess-variation-text"></span>
 <button type="button" id="chess-play-var" style="margin-left:.5rem;background:#13295e;color:#fff;border:1px solid #4763a8;border-radius:999px;padding:.4rem .8rem;font-family:inherit;cursor:pointer">Play variation</button></p>
 </section>
 <script>
 (function(){
-var MOVES=[
+var LINES={
+magnus:{label:"Magnus Exchange Variation",varBase:34,
+moves:[
 ["e4","e2","e4"],["e6","e7","e6"],["d4","d2","d4"],["d5","d7","d5"],["exd5","e4","d5"],["exd5","e6","d5"],
 ["Nf3","g1","f3"],["Nc6","b8","c6"],["c3","c2","c3"],["Bf5","c8","f5"],["Bd3","f1","d3"],["Qd7","d8","d7"],
 ["O-O","e1","g1","h1","f1"],["Bd6","f8","d6"],["Re1+","f1","e1"],["Nge7","g8","e7"],["Ne5","f3","e5"],["Bxe5","d6","e5"],
 ["dxe5","d4","e5"],["Bxd3","f5","d3"],["Qxd3","d1","d3"],["O-O-O","e8","c8","a8","d8"],["Bg5","c1","g5"],["d4","d5","d4"],
 ["Na3","b1","a3"],["dxc3","d4","c3"],["Qxc3","d3","c3"],["Qd3","d7","d3"],["Rac1","a1","c1"],["Rhe8","h8","e8"],
-["h4","h2","h4"],["h6","h7","h6"],["Bxe7","g5","e7"],["Rxe7","e8","e7"],["Qxd3","c3","d3"]];
-var VARIATION=[["Nc4","a3","c4"],["Qxc3","d3","c3"],["Rxc3","c1","c3"],["b5","b7","b5"]];
+["h4","h2","h4"],["h6","h7","h6"],["Bxe7","g5","e7"],["Rxe7","e8","e7"],["Qxd3","c3","d3"]],
+variation:[["Nc4","a3","c4"],["Qxc3","d3","c3"],["Rxc3","c1","c3"],["b5","b7","b5"]],
+varText:"Variation at move 18: instead of 18. Qxd3, White could play 18. Nc4 Qxc3 19. Rxc3 b5.",
+varDone:"Variation done: 18. Nc4 Qxc3 19. Rxc3 b5.",
+done:"Done — 18. Qxd3. Magnus Exchange Variation complete."},
+c4:{label:"4.c4",varBase:9,
+moves:[
+["e4","e2","e4"],["e6","e7","e6"],["d4","d2","d4"],["d5","d7","d5"],["exd5","e4","d5"],["exd5","e6","d5"],
+["c4","c2","c4"],["Nf6","g8","f6"],["Nc3","b1","c3"],["Bb4","f8","b4"],["Bd3","f1","d3"],["dxc4","d5","c4"],
+["Bxc4","d3","c4"],["O-O","e8","g8","h8","f8"],["Nf3","g1","f3"],["Nc6","b8","c6"],["Be3","c1","e3"],["Bg4","c8","g4"],
+["O-O","e1","g1","h1","f1"],["Qd6","d8","d6"],["Rc1","a1","c1"],["Rae8","a8","e8"],["h3","h2","h3"],["Bh5","g4","h5"],
+["Nb5","c3","b5"],["Qd7","d6","d7"],["a3","a2","a3"],["Ba5","b4","a5"]],
+variation:[["Be7","f8","e7"],["Nf3","g1","f3"],["O-O","e8","g8","h8","f8"],["Bd3","f1","d3"],["dxc4","d5","c4"],
+["Bxc4","d3","c4"],["Bg4","c8","g4"],["Be3","c1","e3"],["Nc6","b8","c6"],["O-O","e1","g1","h1","f1"]],
+varText:"Variation at move 5: instead of 5... Bb4, Black could play 5... Be7 6. Nf3 O-O 7. Bd3 dxc4 8. Bxc4 Bg4 9. Be3 Nc6 10. O-O.",
+varDone:"Variation done: 5... Be7 6. Nf3 O-O 7. Bd3 dxc4 8. Bxc4 Bg4 9. Be3 Nc6 10. O-O.",
+done:"Done — 14... Ba5. 4.c4 line complete."}};
+var line=LINES.magnus,MOVES=line.moves,VARIATION=line.variation;
 var GLYPH={K:"\u265A",Q:"\u265B",R:"\u265C",B:"\u265D",N:"\u265E",P:"\u265F"};
 var NAMES={K:"king",Q:"queen",R:"rook",B:"bishop",N:"knight",P:"pawn"};
 var boardEl=document.getElementById("chess-board"),statusEl=document.getElementById("chess-status"),
 scoreEl=document.getElementById("chess-score"),movesEl=document.getElementById("chess-moves"),
-varEl=document.getElementById("chess-variation");
-var ply=0,selected=null,hintSq=null,flipped=false,attempts=0,firstTry=0,completed={},inVariation=false,varPly=0,msg="";
+varEl=document.getElementById("chess-variation"),varTextEl=document.getElementById("chess-variation-text");
+var ply=0,selected=null,hintSq=null,flipped=false,attempts=0,firstTry=0,completed={},inVariation=false,varPly=0,msg="",varTimer=null;
 function startBoard(){var b={},back="RNBQKBNR",i,f;
 for(i=0;i<8;i++){f="abcdefgh"[i];b[f+"1"]=back[i];b[f+"2"]="P";b[f+"7"]="p";b[f+"8"]=back[i].toLowerCase();}
 return b;}
 function apply(b,m){b[m[2]]=b[m[1]];delete b[m[1]];if(m[3]){b[m[4]]=b[m[3]];delete b[m[3]];}return b;}
 function boardAt(n){var b=startBoard(),i;for(i=0;i<n;i++)apply(b,MOVES[i]);return b;}
-function currentBoard(){var b=boardAt(inVariation?34:ply),i;
+function currentBoard(){var b=boardAt(inVariation?line.varBase:ply),i;
 if(inVariation)for(i=0;i<varPly;i++)apply(b,VARIATION[i]);return b;}
-function sideToMove(){return (inVariation?34+varPly:ply)%2===0?"White":"Black";}
+function sideToMove(){return (inVariation?line.varBase+varPly:ply)%2===0?"White":"Black";}
 function isWhite(p){return p&&p===p.toUpperCase();}
 function render(){
 var b=currentBoard(),ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],
@@ -133,14 +157,23 @@ html+='<button type="button" class="chess-sq '+(((fi+ri)%2)?"dark":"light")+
 boardEl.innerHTML=html;
 var done=!inVariation&&ply>=MOVES.length;
 if(msg)statusEl.textContent=msg;
-else if(inVariation)statusEl.textContent=varPly>=VARIATION.length?"Variation done: 18. Nc4 Qxc3 19. Rxc3 b5.":"Playing variation…";
-else if(done)statusEl.textContent="Done — 18. Qxd3. Game trainer complete.";
-else statusEl.textContent="Move "+(Math.floor(ply/2)+1)+": "+sideToMove()+" to move. Guess it.";
+else if(inVariation)statusEl.textContent=varPly>=VARIATION.length?line.varDone:"Playing variation…";
+else if(done)statusEl.textContent=line.done;
+else statusEl.textContent=line.label+" — Move "+(Math.floor(ply/2)+1)+": "+sideToMove()+" to move. Guess it.";
 scoreEl.textContent="Progress "+ply+" / "+MOVES.length+" moves · First-try score "+firstTry;
 var list="",i;for(i=0;i<ply;i++){if(i%2===0)list+=(i/2+1)+". ";list+=MOVES[i][0]+" ";}
 movesEl.innerHTML=list?("<b>Played:</b> "+list):"No moves yet.";
-varEl.hidden=!(ply>=34||done);
+varTextEl.textContent=line.varText;
+varEl.hidden=!(ply>=line.varBase||done);
 }
+function reset(){if(varTimer)clearInterval(varTimer);
+ply=0;selected=null;hintSq=null;attempts=0;firstTry=0;completed={};inVariation=false;varPly=0;msg="";render();}
+function choose(key){line=LINES[key];MOVES=line.moves;VARIATION=line.variation;
+document.getElementById("chess-line-magnus").setAttribute("aria-pressed",key==="magnus"?"true":"false");
+document.getElementById("chess-line-c4").setAttribute("aria-pressed",key==="c4"?"true":"false");
+reset();}
+document.getElementById("chess-line-magnus").onclick=function(){choose("magnus");};
+document.getElementById("chess-line-c4").onclick=function(){choose("c4");};
 boardEl.addEventListener("click",function(e){
 var btn=e.target.closest("[data-sq]");if(!btn||inVariation||ply>=MOVES.length)return;
 var sq=btn.getAttribute("data-sq"),b=currentBoard(),p=b[sq],wantWhite=ply%2===0,m=MOVES[ply];
@@ -162,13 +195,13 @@ if(ply>=MOVES.length)return;completed[ply]=true;msg="Revealed: "+MOVES[ply][0]+"
 document.getElementById("chess-back").onclick=function(){
 if(inVariation){inVariation=false;varPly=0;msg="Back to the main line.";render();return;}
 if(ply>0)ply--;selected=null;hintSq=null;attempts=0;msg="";render();};
-document.getElementById("chess-reset").onclick=function(){
-ply=0;selected=null;hintSq=null;attempts=0;firstTry=0;completed={};inVariation=false;varPly=0;msg="";render();};
+document.getElementById("chess-reset").onclick=reset;
 document.getElementById("chess-flip").onclick=function(){flipped=!flipped;render();};
 document.getElementById("chess-play-var").onclick=function(){
-inVariation=true;varPly=0;selected=null;hintSq=null;msg="Variation: 18. Nc4…";render();
-var timer=setInterval(function(){varPly++;msg="";render();
-if(varPly>=VARIATION.length)clearInterval(timer);},900);};
+if(varTimer)clearInterval(varTimer);
+inVariation=true;varPly=0;selected=null;hintSq=null;msg="Playing variation…";render();
+varTimer=setInterval(function(){varPly++;msg="";render();
+if(varPly>=VARIATION.length)clearInterval(varTimer);},900);};
 render();
 })();
 </script>
