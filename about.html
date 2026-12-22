@@ -76,13 +76,14 @@ p{margin:.55rem 0}
 .chess-note{background:rgba(255,216,77,.12);border-left:3px solid #ffd84d;padding:.6rem .8rem;border-radius:0 8px 8px 0}
 @media(max-width:700px){.chess-layout{grid-template-columns:1fr}.chess-panel{order:2}.chess-board{max-width:100%}}
 </style>
-<section class="chess-trainer" id="chess-trainer" aria-label="French Defense chess trainer">
-<h2>French Defense trainer</h2>
+<section class="chess-trainer" id="chess-trainer" aria-label="Chess trainer">
+<h2>Chess trainer</h2>
 <p>Guess the next move. Tap the piece, then tap where it goes.</p>
-<div class="chess-selector" role="group" aria-label="Choose variation">
-<button type="button" id="chess-line-magnus" aria-pressed="true">Variation 1: Magnus Exchange Variation</button>
-<button type="button" id="chess-line-c4" aria-pressed="false">Variation 2: 4.c4</button>
-<button type="button" id="chess-line-nf3" aria-pressed="false">Variation 3: 4.Nf3</button>
+<div class="chess-selector" role="group" aria-label="Choose opening or variation">
+<button type="button" id="chess-line-magnus" aria-pressed="true">French Defense — Variation 1: Magnus Exchange Variation</button>
+<button type="button" id="chess-line-c4" aria-pressed="false">French Defense — Variation 2: 4.c4</button>
+<button type="button" id="chess-line-nf3" aria-pressed="false">French Defense — Variation 3: 4.Nf3</button>
+<button type="button" id="chess-line-esserman" aria-pressed="false">Esserman Mayhem</button>
 </div>
 <div class="chess-layout">
 <div class="chess-board" id="chess-board" role="grid" aria-label="Chess board"></div>
@@ -138,7 +139,20 @@ moves:[
 variation:[],
 varText:"",
 varDone:"",
-done:"Done — 10... Nxf5. 4.Nf3 line complete."}};
+done:"Done — 10... Nxf5. 4.Nf3 line complete."},
+esserman:{label:"Esserman Mayhem",varBase:35,
+moves:[
+["e4","e2","e4"],["d5","d7","d5"],["exd5","e4","d5"],["Qxd5","d8","d5"],["Nc3","b1","c3"],["Qa5","d5","a5"],
+["b4","b2","b4"],["Qxb4","a5","b4"],["Rb1","a1","b1"],["Qa5","b4","a5"],["Rb5","b1","b5"],["Qa6","a5","a6"],
+["d4","d2","d4"],["Nf6","g8","f6"],["Nf3","g1","f3"],["e6","e7","e6"],["Bd3","f1","d3"],["Qd6","a6","d6"],
+["O-O","e1","g1","h1","f1"],["a6","a7","a6"],["Rb3","b5","b3"],["Be7","f8","e7"],["Re1","f1","e1"],["O-O","e8","g8","h8","f8"],
+["Ne5","f3","e5"],["c5","c7","c5"],["Ne4","c3","e4"],["Qxd4","d6","d4"],["Nxf6+","e4","f6"],["Bxf6","e7","f6"],
+["Bxh7+","d3","h7"],["Kxh7","g8","h7"],["Qh5+","d1","h5"],["Kg8","h7","g8"],["Rh3","b3","h3"],["Qh4","d4","h4"],
+["Rxh4","h3","h4"],["Bxh4","f6","h4"],["Qxh4","h5","h4"]],
+variation:[["Bh4","f6","h4"],["Rxh4","h3","h4"],["Qxh4","d4","h4"],["Qxh4","h5","h4"]],
+varText:"Variation at move 18: instead of 18... Qh4, Black could play 18... Bh4 19. Rxh4 Qxh4 20. Qxh4.",
+varDone:"Variation done: 18... Bh4 19. Rxh4 Qxh4 20. Qxh4.",
+done:"Done — 20. Qxh4. Esserman Mayhem complete."}};
 var line=LINES.magnus,MOVES=line.moves,VARIATION=line.variation;
 var GLYPH={K:"\u265A",Q:"\u265B",R:"\u265C",B:"\u265D",N:"\u265E",P:"\u265F"};
 var NAMES={K:"king",Q:"queen",R:"rook",B:"bishop",N:"knight",P:"pawn"};
@@ -183,10 +197,12 @@ function choose(key){line=LINES[key];MOVES=line.moves;VARIATION=line.variation;
 document.getElementById("chess-line-magnus").setAttribute("aria-pressed",key==="magnus"?"true":"false");
 document.getElementById("chess-line-c4").setAttribute("aria-pressed",key==="c4"?"true":"false");
 document.getElementById("chess-line-nf3").setAttribute("aria-pressed",key==="nf3"?"true":"false");
+document.getElementById("chess-line-esserman").setAttribute("aria-pressed",key==="esserman"?"true":"false");
 reset();}
 document.getElementById("chess-line-magnus").onclick=function(){choose("magnus");};
 document.getElementById("chess-line-c4").onclick=function(){choose("c4");};
 document.getElementById("chess-line-nf3").onclick=function(){choose("nf3");};
+document.getElementById("chess-line-esserman").onclick=function(){choose("esserman");};
 boardEl.addEventListener("click",function(e){
 var btn=e.target.closest("[data-sq]");if(!btn||inVariation||ply>=MOVES.length)return;
 var sq=btn.getAttribute("data-sq"),b=currentBoard(),p=b[sq],wantWhite=ply%2===0,m=MOVES[ply];
