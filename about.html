@@ -71,8 +71,8 @@ html{scrollbar-gutter:stable}
 .chess-piece-w{color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
 .chess-piece-b{color:#111;text-shadow:0 1px 1px rgba(255,255,255,.5)}
 .chess-panel{font-size:15px;min-width:0}
-.chess-status{font-size:18px;line-height:1.35;color:#fff;height:5.6em;overflow:hidden}
-#chess-score{height:3.9em;line-height:1.3;overflow:hidden}
+.chess-status{font-size:18px;line-height:1.35;color:#fff;min-height:2.7em;margin-bottom:.35rem;overflow-wrap:break-word}
+#chess-score{min-height:2.6em;line-height:1.3;margin-bottom:.35rem;overflow-wrap:break-word}
 .chess-buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
 .chess-buttons button,.chess-selector button{background:#13295e;color:#fff;border:1px solid #4763a8;border-radius:999px;padding:.55rem .85rem;font-family:inherit;font-size:15px;cursor:pointer;min-height:48px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .chess-buttons button:hover,.chess-selector button:hover{background:#1d3a7d}
@@ -80,7 +80,7 @@ html{scrollbar-gutter:stable}
 .chess-selector button[aria-pressed="true"]{background:#d9b45b;color:#07142f;border-color:#d9b45b;font-weight:bold}
 .chess-moves{height:150px;overflow:auto;overscroll-behavior:contain;background:rgba(255,255,255,.06);border-radius:8px;padding:.6rem .8rem;font-size:14px;line-height:1.55}
 .chess-moves b{color:#ffd84d}
-@media(max-width:700px){.chess-trainer{padding:.8rem .6rem;margin:2rem -.8rem}.chess-layout{grid-template-columns:1fr}.chess-panel{order:2}.chess-board{max-width:100%}.chess-status{height:3.4em}.chess-moves{height:110px}.chess-sq{font-size:clamp(26px,9vw,44px)}}
+@media(max-width:700px){.chess-trainer{padding:.8rem .6rem;margin:2rem -.8rem}.chess-layout{grid-template-columns:1fr}.chess-panel{order:2}.chess-board{max-width:100%}.chess-status{font-size:17px;min-height:2.7em}.chess-moves{height:110px}.chess-sq{font-size:clamp(26px,9vw,44px)}}
 </style>
 <section class="chess-trainer" id="chess-trainer" aria-label="Chess trainer">
 <h2>Chess trainer</h2>
@@ -194,8 +194,8 @@ movesEl.scrollTop=movesEl.scrollHeight;}
 function finishLine(){
 done=true;selected=null;hintSq=null;
 var g=line();
-if(g.result===2)msg="Training line complete: "+g.label+". New game?";
-else msg="Line complete — "+(g.result===1?"White":"Black")+" wins. "+g.label+". New game?";
+if(g.result===2)msg="Training line complete. New game?";
+else msg="Line complete — "+(g.result===1?"White":"Black")+" wins. New game?";
 render();}
 function trainerMove(){
 if(ply>=line().ucis.length){finishLine();return;}
@@ -242,7 +242,7 @@ lineIdx=cands[Math.floor(Math.random()*cands.length)];
 ply=0;state=startState();selected=null;hintSq=null;done=false;thinking=false;
 optimalCount=0;playerMoves=0;history=[];playedSans=[];
 flipped=playerColor==="b";
-msg="New game — "+line().label+"."+(playerColor==="b"?" Trainer moves first.":" Your move.");
+msg="New game."+(playerColor==="b"?" Trainer moves first.":" Your move.");
 render();
 if(playerColor==="b")trainerMove();}
 function setPool(key){poolKey=key;
