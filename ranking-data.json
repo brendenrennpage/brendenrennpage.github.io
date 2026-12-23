@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T22:44:14+00:00",
+  "generated_at": "2026-12-23T22:45:24+00:00",
   "source": "SEC EDGAR XBRL companyconcept API, fetched by GitHub Actions (scripts/update_ranking.py). EBITA = GAAP operating income + intangible amortization where separated in XBRL, else operating-income basis (see per-company basis).",
   "total_ebita_b": 1025.88,
   "aggregate": {
