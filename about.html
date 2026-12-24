@@ -158,6 +158,36 @@ var NAMES={K:"king",Q:"queen",R:"rook",B:"bishop",N:"knight",P:"pawn"};
 var boardEl=document.getElementById("chess-board"),statusEl=document.getElementById("chess-status"),
 scoreEl=document.getElementById("chess-score"),movesEl=document.getElementById("chess-moves");
 var poolKey="spassky",playerColor="w",flipped=false;
+/* True randomness from RANDOM.ORG (atmospheric noise), batched: one request
+   fetches 100 integers, consumed one per pick, refilled when low. Picks never
+   wait on the network -- if the pool is empty (offline, blocked, slow, or
+   quota), Math.random() is used instead. Failed fetches back off 60s so a
+   blocked/offline client doesn't hammer the service. */
+var truePool=[],trueFetching=false,trueRetryAfter=0;
+function refillTruePool(){
+if(trueFetching||truePool.length>=20||Date.now()<trueRetryAfter)return;
+if(typeof fetch!=="function")return;
+trueFetching=true;
+var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+var kill=ctrl?setTimeout(function(){ctrl.abort();},2500):null;
+fetch("https://www.random.org/integers/?num=100&min=0&max=999999999&col=1&base=10&format=plain&rnd=new",
+ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+if(!r.ok)throw new Error("random.org "+r.status);
+return r.text();}).then(function(t){
+var vals=t.trim().split(/\s+/).map(Number).filter(function(v){
+return isFinite(v)&&v>=0&&v<=999999999;});
+if(!vals.length)throw new Error("random.org empty");
+truePool=truePool.concat(vals);
+}).catch(function(){trueRetryAfter=Date.now()+60000;
+}).then(function(){trueFetching=false;if(kill)clearTimeout(kill);});}
+function trueIndex(n){
+if(n<=1)return 0;
+refillTruePool();
+var limit=Math.floor(1000000000/n)*n;
+while(truePool.length){
+var v=truePool.shift();
+if(v<limit)return v%n;}
+return Math.floor(Math.random()*n);}
 var games=[],index={},lineIdx=0,ply=0,state=null,selected=null,hintSq=null,
 msg="",done=false,thinking=false,optimalCount=0,playerMoves=0,history=[],playedSans=[],timer=null;
 function startState(){var b={},back="RNBQKBNR",i,f;
@@ -273,7 +303,7 @@ if(allowedForPlayer(g)&&g.ucis[e[1]].slice(0,4)===want)cands.push(e);});
 if(!cands.length){
 msg="Not allowed — not in a game your color won. "+suggestionText();
 selected=null;render();return;}
-var pick=cands[Math.floor(Math.random()*cands.length)];
+var pick=cands[trueIndex(cands.length)];
 lineIdx=pick[0];ply=pick[1];
 doPlayerMove(line().ucis[ply],false,true);}
 function tapSquare(sq){
@@ -288,7 +318,7 @@ var from=selected;selected=null;tryPlayerMove(from,sq);}
 function newGame(){
 if(timer)clearTimeout(timer);
 var cands=[];games.forEach(function(g,i){if(allowedForPlayer(g))cands.push(i);});
-lineIdx=cands[Math.floor(Math.random()*cands.length)];
+lineIdx=cands[trueIndex(cands.length)];
 ply=0;state=startState();selected=null;hintSq=null;done=false;thinking=false;
 optimalCount=0;playerMoves=0;history=[];playedSans=[];
 flipped=playerColor==="b";
@@ -298,7 +328,7 @@ if(playerColor==="b")trainerMove();}
 function setPool(key){poolKey=key;
 ["spassky","esserman","tal","blackburne","morphy"].forEach(function(k){
 document.getElementById("chess-pool-"+k).setAttribute("aria-pressed",key===k?"true":"false");});
-loadPool();newGame();}
+refillTruePool();loadPool();newGame();}
 function setColor(c){playerColor=c;
 document.getElementById("chess-color-white").setAttribute("aria-pressed",c==="w"?"true":"false");
 document.getElementById("chess-color-black").setAttribute("aria-pressed",c==="b"?"true":"false");
@@ -337,9 +367,10 @@ boardEl.addEventListener("click",function(e){
 if(e.detail!==0)return;
 var btn=e.target.closest?e.target.closest("[data-sq]"):null;
 if(btn)tapSquare(btn.getAttribute("data-sq"));});
-loadPool();newGame();
+refillTruePool();loadPool();newGame();
 })();
 </script>
+
 
 
 
