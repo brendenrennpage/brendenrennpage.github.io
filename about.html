@@ -62,17 +62,21 @@ html{scrollbar-gutter:stable}
 .chess-sq.light{background:#e8dcc0}.chess-sq.dark{background:#7a9a5b}
 .chess-sq .coord{position:absolute;left:3px;bottom:2px;font-size:10px;font-family:Arial,sans-serif;opacity:.75;pointer-events:none}
 .chess-sq>span{pointer-events:none}
-.chess-sq.optimal{box-shadow:inset 0 0 0 999px rgba(255,216,77,.55),inset 0 0 0 4px #ffd84d}
+.chess-sq.optimal{box-shadow:inset 0 0 0 999px rgba(255,216,77,.65),inset 0 0 0 5px #ffd84d;z-index:1}
+.chess-sq.optimal-from{box-shadow:inset 0 0 0 999px rgba(255,216,77,.28),inset 0 0 0 5px #ffd84d;z-index:1}
+.chess-sq.optimal-from::after{content:"";position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#ffd84d;border:2px solid #07142f;pointer-events:none}
+.chess-sq.optimal::after{content:"";position:absolute;bottom:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#07142f;border:2px solid #ffd84d;pointer-events:none}
 .chess-sq.selected{box-shadow:inset 0 0 0 4px #38bdf8}
-.chess-sq.optimal.selected{box-shadow:inset 0 0 0 999px rgba(255,216,77,.55),inset 0 0 0 4px #38bdf8}
+.chess-sq.optimal.selected,.chess-sq.optimal-from.selected{box-shadow:inset 0 0 0 999px rgba(255,216,77,.45),inset 0 0 0 5px #38bdf8}
 .chess-sq.hint{box-shadow:inset 0 0 0 4px #38bdf8}
 .chess-sq.last{box-shadow:inset 0 0 0 999px rgba(255,216,77,.30)}
-.chess-sq.last.optimal{box-shadow:inset 0 0 0 999px rgba(255,216,77,.55),inset 0 0 0 4px #ffd84d}
+.chess-sq.last.optimal{box-shadow:inset 0 0 0 999px rgba(255,216,77,.65),inset 0 0 0 5px #ffd84d}
+.chess-sq.last.optimal-from{box-shadow:inset 0 0 0 999px rgba(255,216,77,.35),inset 0 0 0 5px #ffd84d}
 .chess-piece-w{color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
 .chess-piece-b{color:#111;text-shadow:0 1px 1px rgba(255,255,255,.5)}
-.chess-panel{font-size:15px;min-width:0}
-.chess-status{font-size:18px;line-height:1.35;color:#fff;min-height:2.7em;margin-bottom:.35rem;overflow-wrap:break-word}
-#chess-score{min-height:2.6em;line-height:1.3;margin-bottom:.35rem;overflow-wrap:break-word}
+.chess-panel{font-size:15px;min-width:0;display:block}
+.chess-status{display:block;position:static;height:auto;max-height:none;overflow:visible;font-size:18px;line-height:1.35;color:#fff;min-height:2.7em;margin:0 0 .5rem;overflow-wrap:break-word;clear:both}
+#chess-score{display:block;position:static;height:auto;max-height:none;overflow:visible;min-height:2.6em;line-height:1.3;margin:0 0 .5rem;overflow-wrap:break-word;clear:both}
 .chess-buttons{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
 .chess-buttons button,.chess-selector button{background:#13295e;color:#fff;border:1px solid #4763a8;border-radius:999px;padding:.55rem .85rem;font-family:inherit;font-size:15px;cursor:pointer;min-height:48px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .chess-buttons button:hover,.chess-selector button:hover{background:#1d3a7d}
@@ -80,11 +84,11 @@ html{scrollbar-gutter:stable}
 .chess-selector button[aria-pressed="true"]{background:#d9b45b;color:#07142f;border-color:#d9b45b;font-weight:bold}
 .chess-moves{height:150px;overflow:auto;overscroll-behavior:contain;background:rgba(255,255,255,.06);border-radius:8px;padding:.6rem .8rem;font-size:14px;line-height:1.55}
 .chess-moves b{color:#ffd84d}
-@media(max-width:700px){.chess-trainer{padding:.8rem .6rem;margin:2rem -.8rem}.chess-layout{grid-template-columns:1fr}.chess-panel{order:2}.chess-board{max-width:100%}.chess-status{font-size:17px;min-height:2.7em}.chess-moves{height:110px}.chess-sq{font-size:clamp(26px,9vw,44px)}}
+@media(max-width:700px){.chess-trainer{padding:.8rem .6rem;margin:2rem -.8rem}.chess-layout{grid-template-columns:1fr}.chess-panel{order:2}.chess-board{max-width:100%}.chess-status{font-size:17px;min-height:4.05em}.chess-moves{height:110px}.chess-sq{font-size:clamp(26px,9vw,44px)}}
 </style>
 <section class="chess-trainer" id="chess-trainer" aria-label="Chess trainer">
 <h2>Chess trainer</h2>
-<p>Pick a player and a color. The trainer follows one real game from that player's wins. The <strong>gold square</strong> is where the winning move goes. You may play a different move if it also comes from a game your color won — the trainer switches to that game. Moves from games your color lost are not allowed. Tap the piece, then tap where it goes.</p>
+<p>Pick a player and a color. The trainer follows one real game from that player's wins. The <strong>gold-ringed piece</strong> moves to the <strong>gold square</strong> — that is the winning move, and the text under the board names it (for example, pawn e4 to d5), even when the gold square holds a piece to capture. You may play a different move if it also comes from a game your color won — the trainer switches to that game. Moves from games your color lost are not allowed. Tap the piece, then tap where it goes.</p>
 <div class="chess-selector" role="group" aria-label="Choose trainer">
 <button type="button" id="chess-pool-spassky" aria-pressed="true">Boris Spassky</button>
 <button type="button" id="chess-pool-esserman" aria-pressed="false">Marc Esserman</button>
@@ -167,12 +171,17 @@ btn.className="chess-sq "+(((fi+ri)%2)?"dark":"light");
 btn.innerHTML='<span class="chess-piece"></span>'+(fi===0||ri===7?'<span class="coord">'+sq+"</span>":"");
 boardEl.appendChild(btn);sqEls[sq]=btn;}
 boardBuiltFor=flipped;}
-function optimalDest(){
+function optimalUci(){
 if(done||thinking||state.turn!==playerColor||ply>=line().ucis.length)return null;
-return line().ucis[ply].slice(2,4);}
+return line().ucis[ply];}
+function optimalDest(){var u=optimalUci();return u?u.slice(2,4):null;}
+function suggestionText(){
+var u=optimalUci();if(!u)return "";
+var from=u.slice(0,2),to=u.slice(2,4),p=state.b[from];
+return "Suggested: "+NAMES[p.toUpperCase()]+" "+from+" \u2192 "+to+" (gold).";}
 function render(){
 if(boardBuiltFor!==flipped)buildBoard();
-var sq,p,btn,pieceEl,opt=optimalDest(),
+var sq,p,btn,pieceEl,optUci=optimalUci(),opt=optUci?optUci.slice(2,4):null,optFrom=optUci?optUci.slice(0,2):null,
 lastUci=ply>0?line().ucis[ply-1]:null;
 for(sq in sqEls){btn=sqEls[sq];p=state.b[sq];pieceEl=btn.firstChild;
 pieceEl.textContent=p?GLYPH[p.toUpperCase()]:"";
@@ -180,12 +189,13 @@ pieceEl.className="chess-piece "+(p?(isWhite(p)?"chess-piece-w":"chess-piece-b")
 btn.classList.toggle("selected",selected===sq);
 btn.classList.toggle("hint",hintSq===sq);
 btn.classList.toggle("optimal",opt===sq);
+btn.classList.toggle("optimal-from",optFrom===sq);
 btn.classList.toggle("last",!!(lastUci&&(lastUci.slice(0,2)===sq||lastUci.slice(2,4)===sq)));
 btn.setAttribute("aria-label",sq+(p?" "+(isWhite(p)?"White ":"Black ")+NAMES[p.toUpperCase()]:""));}
 if(msg)statusEl.textContent=msg;
 else if(done)statusEl.textContent="Line complete.";
 else if(thinking)statusEl.textContent="Trainer is moving…";
-else statusEl.textContent=(playerColor==="w"?"White":"Black")+" to move — gold square is the winning move.";
+else statusEl.textContent=(playerColor==="w"?"White":"Black")+" to move. "+suggestionText();
 scoreEl.textContent=POOLNAMES[poolKey]+" · "+line().label+" · Optimal "+optimalCount+" / "+playerMoves;
 var list="",i;for(i=0;i<playedSans.length;i++){
 if(i%2===0)list+=(i/2+1)+". ";list+=playedSans[i]+" ";}
@@ -203,7 +213,7 @@ thinking=true;render();
 timer=setTimeout(function(){thinking=false;
 var san=line().sans[ply];applyUci(state,line().ucis[ply]);playedSans.push(san);ply++;
 if(ply>=line().ucis.length){finishLine();return;}
-msg="Trainer played "+san+". Your move.";render();},450);}
+msg="Trainer played "+san+". "+suggestionText();render();},450);}
 function snapshot(){history.push({lineIdx:lineIdx,ply:ply,state:cloneState(state),
 optimalCount:optimalCount,playerMoves:playerMoves,playedSans:playedSans.slice()});}
 function doPlayerMove(uci,isOptimal,switched){
@@ -221,7 +231,7 @@ var entries=index[posKey(state)]||[],cands=[];
 entries.forEach(function(e){var g=games[e[0]];
 if(allowedForPlayer(g)&&g.ucis[e[1]].slice(0,4)===want)cands.push(e);});
 if(!cands.length){
-msg="Not allowed — that move is not in a game your color won from here. Gold square is the winning move.";
+msg="Not allowed — not in a game your color won. "+suggestionText();
 selected=null;render();return;}
 var pick=cands[Math.floor(Math.random()*cands.length)];
 lineIdx=pick[0];ply=pick[1];
@@ -242,7 +252,7 @@ lineIdx=cands[Math.floor(Math.random()*cands.length)];
 ply=0;state=startState();selected=null;hintSq=null;done=false;thinking=false;
 optimalCount=0;playerMoves=0;history=[];playedSans=[];
 flipped=playerColor==="b";
-msg="New game."+(playerColor==="b"?" Trainer moves first.":" Your move.");
+msg="New game."+(playerColor==="b"?" Trainer moves first.":" "+suggestionText());
 render();
 if(playerColor==="b")trainerMove();}
 function setPool(key){poolKey=key;
@@ -261,7 +271,7 @@ document.getElementById("chess-new").onclick=newGame;
 document.getElementById("chess-hint").onclick=function(){
 if(done||thinking||state.turn!==playerColor)return;
 var uci=line().ucis[ply],from=uci.slice(0,2),p=state.b[from];
-hintSq=from;msg="Hint: move the "+NAMES[p.toUpperCase()]+" on "+from+" to the gold square.";render();};
+hintSq=from;msg="Hint: "+suggestionText();render();};
 document.getElementById("chess-reveal").onclick=function(){
 if(done||thinking||state.turn!==playerColor)return;
 msg="";doPlayerMove(line().ucis[ply],false,false);};
