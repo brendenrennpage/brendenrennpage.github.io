@@ -56,7 +56,9 @@ html{scrollbar-gutter:stable}
 .chess-trainer h2{color:#fff;margin-top:0}
 .chess-trainer p{color:#c9d4f2}
 .chess-layout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:1rem;align-items:start}
-.chess-board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;max-width:560px;aspect-ratio:1;border:3px solid #d9b45b;border-radius:6px;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;contain:layout paint}
+.chess-board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;max-width:560px;aspect-ratio:1;border:3px solid #d9b45b;border-radius:6px;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;contain:layout paint}
+.chess-anim{position:absolute;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center;will-change:transform;transition:transform .34s ease-in-out}
+.chess-anim svg{display:block;width:88%;height:88%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .chess-sq{position:relative;border:0;padding:0;margin:0;min-width:0;min-height:0;width:100%;height:100%;font-size:clamp(24px,7vw,44px);line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .chess-sq:focus-visible{outline:3px solid #38bdf8;outline-offset:-3px;z-index:1}
 .chess-sq.light{background:#e8dcc0}.chess-sq.dark{background:#7a9a5b}
@@ -189,7 +191,11 @@ var v=truePool.shift();
 if(v<limit)return v%n;}
 return Math.floor(Math.random()*n);}
 var games=[],index={},lineIdx=0,ply=0,state=null,selected=null,hintSq=null,
-msg="",done=false,thinking=false,optimalCount=0,playerMoves=0,history=[],playedSans=[],timer=null;
+msg="",done=false,thinking=false,optimalCount=0,playerMoves=0,history=[],playedSans=[],timer=null,
+animating=false,animGen=0,animOverlays=[],animHidden=[];
+/* Move pacing: piece slides ~340ms, then a short beat before the trainer
+   replies (trainer itself waits ~700ms), so each move reads before the next. */
+var SLIDE_MS=320,PLAYER_PAUSE_MS=300,TRAINER_DELAY_MS=700;
 function startState(){var b={},back="RNBQKBNR",i,f;
 for(i=0;i<8;i++){f="abcdefgh"[i];b[f+"1"]=back[i];b[f+"2"]="P";b[f+"7"]="p";b[f+"8"]=back[i].toLowerCase();}
 return{b:b,turn:"w",castling:"KQkq",ep:"-"};}
@@ -238,7 +244,7 @@ btn.innerHTML='<span class="chess-piece"></span>'+(fi===0||ri===7?'<span class="
 boardEl.appendChild(btn);sqEls[sq]=btn;}
 boardBuiltFor=flipped;}
 function optimalUci(){
-if(done||thinking||state.turn!==playerColor||ply>=line().ucis.length)return null;
+if(done||thinking||animating||state.turn!==playerColor||ply>=line().ucis.length)return null;
 return line().ucis[ply];}
 function optimalDest(){var u=optimalUci();return u?u.slice(2,4):null;}
 function suggestionText(){
@@ -249,7 +255,7 @@ function render(){
 if(boardBuiltFor!==flipped)buildBoard();
 var sq,p,btn,pieceEl,optUci=optimalUci(),opt=optUci?optUci.slice(2,4):null,optFrom=optUci?optUci.slice(0,2):null,
 lastUci=ply>0?line().ucis[ply-1]:null,movable={};
-if(!done&&!thinking&&state.turn===playerColor){(index[posKey(state)]||[]).forEach(function(e){if(allowedForPlayer(games[e[0]]))movable[games[e[0]].ucis[e[1]].slice(0,2)]=true;});}
+if(!done&&!thinking&&!animating&&state.turn===playerColor){(index[posKey(state)]||[]).forEach(function(e){if(allowedForPlayer(games[e[0]]))movable[games[e[0]].ucis[e[1]].slice(0,2)]=true;});}
 for(sq in sqEls){btn=sqEls[sq];p=state.b[sq];pieceEl=btn.firstChild;
 var wantHtml=p?(isWhite(p)?PIECE_W[p.toUpperCase()]:PIECE_B[p.toUpperCase()]):"";
 if(pieceEl._html!==wantHtml){pieceEl.innerHTML=wantHtml;pieceEl._html=wantHtml;}
@@ -271,6 +277,49 @@ var list="",i;for(i=0;i<playedSans.length;i++){
 if(i%2===0)list+=(i/2+1)+". ";list+=playedSans[i]+" ";}
 movesEl.innerHTML=list?("<b>Played:</b> "+list):"No moves yet.";
 movesEl.scrollTop=movesEl.scrollHeight;}
+function cancelAnim(){
+animGen++;animating=false;
+animOverlays.forEach(function(o){if(o.parentNode)o.parentNode.removeChild(o);});
+animOverlays=[];
+animHidden.forEach(function(el){el.style.visibility="";});
+animHidden=[];}
+/* Slide the moved piece origin -> destination as an overlay clone. The board
+   state is already applied/rendered; the destination piece stays hidden until
+   the slide lands (promotion then reveals the new piece). Castling slides the
+   rook too. Input is locked (animating) until the callback. */
+function animateMove(uci,pieceHtml,cb){
+var from=uci.slice(0,2),to=uci.slice(2,4);
+var moves=[[from,to,pieceHtml]];
+var p=state.b[to];
+if(p&&p.toUpperCase()==="K"&&Math.abs(to.charCodeAt(0)-from.charCodeAt(0))===2){
+var rank=from[1],rookFrom=to[0]==="g"?"h"+rank:"a"+rank,
+rookTo=to[0]==="g"?"f"+rank:"d"+rank,rp=state.b[rookTo];
+if(rp)moves.push([rookFrom,rookTo,isWhite(rp)?PIECE_W.R:PIECE_B.R]);}
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(reduced||!sqEls[from]||!sqEls[to]){cb();return;}
+var gen=++animGen;animating=true;
+moves.forEach(function(m){
+var fromEl=sqEls[m[0]],toEl=sqEls[m[1]];
+var ov=document.createElement("span");ov.className="chess-anim";
+ov.style.left=toEl.offsetLeft+"px";ov.style.top=toEl.offsetTop+"px";
+ov.style.width=toEl.offsetWidth+"px";ov.style.height=toEl.offsetHeight+"px";
+ov.innerHTML=m[2];
+ov.style.transform="translate("+(fromEl.offsetLeft-toEl.offsetLeft)+"px,"+
+(fromEl.offsetTop-toEl.offsetTop)+"px)";
+boardEl.appendChild(ov);animOverlays.push(ov);
+toEl.firstChild.style.visibility="hidden";animHidden.push(toEl.firstChild);});
+/* Force reflow so the starting transform paints before transitioning. */
+void boardEl.offsetWidth;
+requestAnimationFrame(function(){
+animOverlays.forEach(function(o){o.style.transform="translate(0,0)";});});
+setTimeout(function(){
+if(gen!==animGen)return;
+animOverlays.forEach(function(o){if(o.parentNode)o.parentNode.removeChild(o);});
+animOverlays=[];
+animHidden.forEach(function(el){el.style.visibility="";});
+animHidden=[];animating=false;cb();},SLIDE_MS+40);}
+function pieceHtmlAt(sq){var p=state.b[sq];
+return p?(isWhite(p)?PIECE_W[p.toUpperCase()]:PIECE_B[p.toUpperCase()]):"";}
 function finishLine(){
 done=true;selected=null;hintSq=null;
 var g=line();
@@ -280,20 +329,28 @@ render();}
 function trainerMove(){
 if(ply>=line().ucis.length){finishLine();return;}
 thinking=true;render();
-timer=setTimeout(function(){thinking=false;
-var san=line().sans[ply];applyUci(state,line().ucis[ply]);playedSans.push(san);ply++;
+timer=setTimeout(function(){
+var uci=line().ucis[ply],san=line().sans[ply],html=pieceHtmlAt(uci.slice(0,2));
+applyUci(state,uci);playedSans.push(san);ply++;
+msg="Trainer played "+san+".";render();
+animateMove(uci,html,function(){
+thinking=false;
 if(ply>=line().ucis.length){finishLine();return;}
-msg="Trainer played "+san+". "+suggestionText();render();},450);}
+msg="Trainer played "+san+". "+suggestionText();render();});
+},TRAINER_DELAY_MS);}
 function snapshot(){history.push({lineIdx:lineIdx,ply:ply,state:cloneState(state),
 optimalCount:optimalCount,playerMoves:playerMoves,playedSans:playedSans.slice()});}
 function doPlayerMove(uci,isOptimal,switched){
 snapshot();playerMoves++;if(isOptimal)optimalCount++;
-var san=line().sans[ply];applyUci(state,uci);playedSans.push(san);ply++;
+var san=line().sans[ply],html=pieceHtmlAt(uci.slice(0,2));
+applyUci(state,uci);playedSans.push(san);ply++;
 selected=null;hintSq=null;
-if(ply>=line().ucis.length){finishLine();return;}
 msg=(switched?"Good move — switched to a new winning line. ":"")+
 (isOptimal?"Optimal: "+san+".":"Played "+san+".");
-render();trainerMove();}
+render();
+animateMove(uci,html,function(){
+if(ply>=line().ucis.length){finishLine();return;}
+timer=setTimeout(trainerMove,PLAYER_PAUSE_MS);});}
 function tryPlayerMove(from,to){
 var want=from+to,cur=line().ucis[ply];
 if(cur&&cur.slice(0,4)===want){doPlayerMove(cur,true,false);return;}
@@ -307,7 +364,7 @@ var pick=cands[trueIndex(cands.length)];
 lineIdx=pick[0];ply=pick[1];
 doPlayerMove(line().ucis[ply],false,true);}
 function tapSquare(sq){
-if(done||thinking||state.turn!==playerColor)return;
+if(done||thinking||animating||state.turn!==playerColor)return;
 var p=state.b[sq],wantWhite=playerColor==="w";
 if(!selected){
 if(p&&isWhite(p)===wantWhite){selected=sq;msg="";}else msg="Pick one of your pieces first.";
@@ -317,6 +374,7 @@ if(p&&isWhite(p)===wantWhite){selected=sq;msg="";render();return;}
 var from=selected;selected=null;tryPlayerMove(from,sq);}
 function newGame(){
 if(timer)clearTimeout(timer);
+cancelAnim();
 var cands=[];games.forEach(function(g,i){if(allowedForPlayer(g))cands.push(i);});
 lineIdx=cands[trueIndex(cands.length)];
 ply=0;state=startState();selected=null;hintSq=null;done=false;thinking=false;
@@ -342,18 +400,18 @@ document.getElementById("chess-color-white").onclick=function(){setColor("w");};
 document.getElementById("chess-color-black").onclick=function(){setColor("b");};
 document.getElementById("chess-new").onclick=newGame;
 document.getElementById("chess-hint").onclick=function(){
-if(done||thinking||state.turn!==playerColor)return;
+if(done||thinking||animating||state.turn!==playerColor)return;
 var uci=line().ucis[ply],from=uci.slice(0,2),p=state.b[from];
 hintSq=from;msg="Hint: "+suggestionText();render();};
 document.getElementById("chess-reveal").onclick=function(){
-if(done||thinking||state.turn!==playerColor)return;
+if(done||thinking||animating||state.turn!==playerColor)return;
 msg="";doPlayerMove(line().ucis[ply],false,false);};
 document.getElementById("chess-back").onclick=function(){
-if(thinking||!history.length)return;
+if(thinking||animating||!history.length)return;
 var h=history.pop();lineIdx=h.lineIdx;ply=h.ply;state=h.state;
 optimalCount=h.optimalCount;playerMoves=h.playerMoves;playedSans=h.playedSans;
 done=false;selected=null;hintSq=null;msg="Back. Your move.";render();};
-document.getElementById("chess-flip").onclick=function(){flipped=!flipped;render();};
+document.getElementById("chess-flip").onclick=function(){if(animating)return;flipped=!flipped;render();};
 /* Register the tap the instant the finger lands: a small drag after
    touchdown can't scroll the page (touch-action:none) or lose the tap. */
 boardEl.addEventListener("pointerdown",function(e){
@@ -370,6 +428,8 @@ if(btn)tapSquare(btn.getAttribute("data-sq"));});
 refillTruePool();loadPool();newGame();
 })();
 </script>
+
+
 
 
 
