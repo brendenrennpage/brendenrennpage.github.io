@@ -65,7 +65,9 @@ html{scrollbar-gutter:stable}
 .chess-sq.optimal{box-shadow:inset 0 0 0 999px rgba(255,216,77,.65),inset 0 0 0 5px #ffd84d;z-index:1}
 .chess-sq.optimal-from{box-shadow:inset 0 0 0 999px rgba(255,216,77,.28),inset 0 0 0 5px #ffd84d;z-index:1}
 .chess-sq.optimal-from::after{content:"";position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#ffd84d;border:2px solid #07142f;pointer-events:none}
-.chess-sq.optimal::after{content:"";position:absolute;bottom:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#07142f;border:2px solid #ffd84d;pointer-events:none}
+.chess-sq.movable-w::before,.chess-sq.movable-b::before{content:"";position:absolute;top:4px;left:4px;width:11px;height:11px;border-radius:50%;pointer-events:none;z-index:2}
+.chess-sq.movable-w::before{background:#fff;border:2px solid #07142f}
+.chess-sq.movable-b::before{background:#111;border:2px solid #fff}
 .chess-sq.selected{box-shadow:inset 0 0 0 4px #38bdf8}
 .chess-sq.optimal.selected,.chess-sq.optimal-from.selected{box-shadow:inset 0 0 0 999px rgba(255,216,77,.45),inset 0 0 0 5px #38bdf8}
 .chess-sq.hint{box-shadow:inset 0 0 0 4px #38bdf8}
@@ -88,7 +90,7 @@ html{scrollbar-gutter:stable}
 </style>
 <section class="chess-trainer" id="chess-trainer" aria-label="Chess trainer">
 <h2>Chess trainer</h2>
-<p>Pick a player and a color. The trainer follows one real game from that player's wins. The <strong>gold-ringed piece</strong> moves to the <strong>gold square</strong> — that is the winning move, and the text under the board names it (for example, pawn e4 to d5), even when the gold square holds a piece to capture. You may play a different move if it also comes from a game your color won — the trainer switches to that game. Moves from games your color lost are not allowed. Tap the piece, then tap where it goes.</p>
+<p>Pick a player and a color. The trainer follows one real game from that player's wins. The <strong>gold-ringed piece</strong> moves to the <strong>gold square</strong> — that is the winning move, and the text under the board names it (for example, pawn e4 to d5), even when the gold square holds a piece to capture. You may play a different move if it also comes from a game your color won — the trainer switches to that game. Moves from games your color lost are not allowed. A dot in your color marks each piece you can move. Tap the piece, then tap where it goes.</p>
 <div class="chess-selector" role="group" aria-label="Choose trainer">
 <button type="button" id="chess-pool-spassky" aria-pressed="true">Boris Spassky</button>
 <button type="button" id="chess-pool-esserman" aria-pressed="false">Marc Esserman</button>
@@ -182,7 +184,8 @@ return "Suggested: "+NAMES[p.toUpperCase()]+" "+from+" \u2192 "+to+" (gold).";}
 function render(){
 if(boardBuiltFor!==flipped)buildBoard();
 var sq,p,btn,pieceEl,optUci=optimalUci(),opt=optUci?optUci.slice(2,4):null,optFrom=optUci?optUci.slice(0,2):null,
-lastUci=ply>0?line().ucis[ply-1]:null;
+lastUci=ply>0?line().ucis[ply-1]:null,movable={};
+if(!done&&!thinking&&state.turn===playerColor){(index[posKey(state)]||[]).forEach(function(e){if(allowedForPlayer(games[e[0]]))movable[games[e[0]].ucis[e[1]].slice(0,2)]=true;});}
 for(sq in sqEls){btn=sqEls[sq];p=state.b[sq];pieceEl=btn.firstChild;
 pieceEl.textContent=p?GLYPH[p.toUpperCase()]:"";
 pieceEl.className="chess-piece "+(p?(isWhite(p)?"chess-piece-w":"chess-piece-b"):"");
@@ -190,6 +193,8 @@ btn.classList.toggle("selected",selected===sq);
 btn.classList.toggle("hint",hintSq===sq);
 btn.classList.toggle("optimal",opt===sq);
 btn.classList.toggle("optimal-from",optFrom===sq);
+btn.classList.toggle("movable-w",!!movable[sq]&&playerColor==="w");
+btn.classList.toggle("movable-b",!!movable[sq]&&playerColor==="b");
 btn.classList.toggle("last",!!(lastUci&&(lastUci.slice(0,2)===sq||lastUci.slice(2,4)===sq)));
 btn.setAttribute("aria-label",sq+(p?" "+(isWhite(p)?"White ":"Black ")+NAMES[p.toUpperCase()]:""));}
 if(msg)statusEl.textContent=msg;
