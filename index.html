@@ -578,8 +578,8 @@ function finTable(rows){ var h='<table class="data"><tr><th>Year</th><th class="
 var P = {};
 P.home = { title:"Monkey Pig Index", cat:"Home", tag:"Ten companies, ranked by EBITA",
 body:
-'<div class="tickpanel"><div class="tick-meta"><span class="tick-src">Dec 1, 2026 close (live value unavailable)</span><span>Dec 1, 2026</span></div>'+
-'<div class="tick-row"><span class="tick-name">Monkey Pig Index</span><span class="tick-nums"><span class="tick-col"><span class="tick-lab">Price</span><span class="tick-val">$18,203.24</span></span><span class="tick-col"><span class="tick-lab">Change</span><span class="tick-chg">+1.56%</span></span></span></div></div>'+
+'<div class="tickpanel"><div class="tick-meta"><span class="tick-src">Market close</span><span>Dec 23, 2026</span></div>'+
+'<div class="tick-row"><span class="tick-name">Monkey Pig Index</span><span class="tick-nums"><span class="tick-col"><span class="tick-lab">Price</span><span class="tick-val">$17,812.82</span></span><span class="tick-col"><span class="tick-lab">Change</span><span class="tick-chg" style="color:#e5484d">-1.12%</span></span></span></div></div>'+
 '<p class="tick-how">Ranked by EBITA. #1 counts as 10 shares, #10 as 1. Index price = shares × share price, added across the ten.</p><h3>Concepts: index formula</h3><p><strong>Shares by EBITA rank:</strong> #1 = 10 shares, #2 = 9, #3 = 8, #4 = 7, #5 = 6, #6 = 5, #7 = 4, #8 = 3, #9 = 2, #10 = 1. <strong>Index price</strong> = Σ (shares × share price) across all ten companies. No divisor or percentage. <strong>Base:</strong> 18,203.24 at the December 1, 2026 close.</p>'+
 '<p>The <b>Monkey Pig Index</b> — ten companies building AI and the data centers that run it, ranked by EBITA (roughly, operating profit). Built by Brenden Renn. Not trading advice; a research tool.</p>'+
 '<div class="readcta"><a class="primary" href="#/nvidia" data-page="nvidia">Start with #1 Nvidia</a><a href="#/mpindex" data-page="mpindex">See the ranking</a><a href="#/figuremethod" data-page="figuremethod">What is Figure?</a></div>'+
@@ -2408,9 +2408,10 @@ enhance();
 </script>
 <script>
 (function () {
-  function loadTicker() {
-    if (!document.querySelector(".tick-val")) return;
-    fetch("https://brendenrennpage.github.io/index-value.json", { cache: "no-store" })
+  function loadTicker(tries) {
+    tries = tries || 0;
+    if (!document.querySelector(".tick-val")) { if (tries < 40) setTimeout(function(){ loadTicker(tries+1); }, 250); return; }
+    fetch("index-value.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("no index json"); return r.json(); })
       .then(function (d) {
         var val = document.querySelector(".tick-val");
@@ -2430,11 +2431,12 @@ enhance();
           dat.textContent = months[+parts[1] - 1] + " " + (+parts[2]) + ", " + parts[0];
         }
       })
-      .catch(function () { /* keep the labeled Dec 1, 2026 close fallback */ });
+      .catch(function () { if (tries < 3) setTimeout(function(){ loadTicker(tries+1); }, 1000); });
   }
   window.addEventListener("hashchange", function () { setTimeout(loadTicker, 0); });
   document.addEventListener("click", function (e) { if (e.target.closest("[data-page]")) setTimeout(loadTicker, 0); });
   loadTicker();
+  document.addEventListener("DOMContentLoaded", function(){ loadTicker(); });
 })();
 </script>
 <script>
