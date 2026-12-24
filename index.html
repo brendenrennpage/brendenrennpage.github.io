@@ -1580,7 +1580,14 @@ function render(){
     } else {
       tocAfter = el.querySelector('p:not(.breadcrumb)');
     }
-    if(tocAfter && tocAfter.nextSibling) el.insertBefore(toc, tocAfter.nextSibling); else el.appendChild(toc);
+    if(tocAfter && tocAfter.parentNode === el && tocAfter.nextSibling) el.insertBefore(toc, tocAfter.nextSibling);
+    else {
+      // tocAfter can be nested (e.g. Sources, where the first paragraph
+      // sits inside the pricing block) — inserting before its sibling
+      // from el would throw. Fall back to before the first heading.
+      var firstHead = heads.filter(function(h){ return h.parentNode === el; })[0];
+      if(firstHead) el.insertBefore(toc, firstHead); else el.appendChild(toc);
+    }
   }
   var expandBtn = el.querySelector('#expandAll');
   if(expandBtn) expandBtn.addEventListener('click', function(){
