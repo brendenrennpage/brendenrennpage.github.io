@@ -61,13 +61,13 @@ html{scrollbar-gutter:stable}
 .chess-banner[hidden]{display:none}
 .chess-banner.fading{opacity:0}
 .chess-banner button{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#ffd84d;font-size:20px;line-height:1;cursor:pointer;padding:.35rem .5rem;pointer-events:auto;touch-action:manipulation}
-.chess-board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border:3px solid #d9b45b;border-radius:6px;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;contain:layout paint}
+.chess-board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border:0;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.45);overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;contain:layout paint}
 .chess-anim{position:absolute;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center;will-change:transform;transition:transform .34s ease-in-out}
 .chess-anim svg{display:block;width:88%;height:88%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 .chess-sq{position:relative;border:0;padding:0;margin:0;min-width:0;min-height:0;width:100%;height:100%;font-size:clamp(24px,7vw,44px);line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .chess-sq:focus-visible{outline:3px solid #38bdf8;outline-offset:-3px;z-index:1}
-.chess-sq.light{background:#e8dcc0}.chess-sq.dark{background:#7a9a5b}
-.chess-sq .coord{position:absolute;left:3px;bottom:2px;font-size:10px;font-family:Arial,sans-serif;opacity:.75;pointer-events:none}
+.chess-sq.light{background:#f0d9b5}.chess-sq.dark{background:#b58863}
+.chess-sq .coord{position:absolute;font-size:11px;font-weight:700;font-family:Arial,Helvetica,sans-serif;line-height:1;pointer-events:none;z-index:2}.chess-sq .coord-rank{right:3px;top:3px}.chess-sq .coord-file{left:3px;bottom:3px}.chess-sq.light .coord{color:#b58863}.chess-sq.dark .coord{color:#f0d9b5}
 .chess-sq>span{pointer-events:none}
 .chess-sq.optimal{box-shadow:inset 0 0 0 999px rgba(255,216,77,.65),inset 0 0 0 5px #ffd84d;z-index:1}
 .chess-sq.optimal-from{box-shadow:inset 0 0 0 999px rgba(255,216,77,.28),inset 0 0 0 5px #ffd84d;z-index:1}
@@ -133,31 +133,38 @@ var POOLNAMES={spassky:"Boris Spassky",esserman:"Marc Esserman",tal:"Mikhail Tal
    color (White pawns showed black), and the white pawn glyph is only an
    outline. SVG renders identically on iOS Safari and everywhere else. */
 function pieceSvg(kind,white){
-var fill=white?"#ffffff":"#161616",edge=white?"#111111":"#000000",
-line=white?"#111111":"#d8d8d8",body="";
-if(kind==="P")body='<circle cx="22.5" cy="11.5" r="6"/>'+
-'<path d="M14.5 21.5c2.5-2 13.5-2 16 0l-1.6 3.2H16.1z"/>'+
-'<path d="M17 24.7h11l2.6 9.3H14.4z"/><path d="M11.5 38.5h22l-1.6-4.5H13.1z"/>';
-else if(kind==="R")body='<path d="M11.5 7.5h6v5h3.5v-5h3v5h3.5v-5h6V18h-22z"/>'+
-'<path d="M14.5 18h16l1.6 15H12.9z"/><path d="M10.5 38.5h24l-1.6-5.5H12.1z"/>'+
-'<path d="M14.8 24h15.4" fill="none" stroke="'+line+'" stroke-width="1.4"/>';
-else if(kind==="N")body='<path d="M12.5 38.5v-7c0-6.5 3.4-10.4 8-14.2l-4.2-6.6 5.4-2.4 3.2 4.6c4.6-3 10-1.6 11.4 3l-6.4 7.4c-2.6 2.2-3.9 4.6-3.9 8.2v7z"/>'+
-'<circle cx="27.5" cy="14.5" r="1.5" fill="'+line+'" stroke="none"/>'+
-'<path d="M17 27c2.4-1 4.8-.8 7 .6" fill="none" stroke="'+line+'" stroke-width="1.4"/>';
-else if(kind==="B")body='<circle cx="22.5" cy="6.8" r="2.6"/>'+
-'<path d="M22.5 9.5c5.2 4.2 8.2 8.4 8.2 13.2 0 4.4-3.4 7.3-8.2 7.3s-8.2-2.9-8.2-7.3c0-4.8 3-9 8.2-13.2z"/>'+
-'<path d="M18.6 16.5l7.8 7.8M26.4 16.5l-7.8 7.8" fill="none" stroke="'+line+'" stroke-width="1.6"/>'+
-'<path d="M13.5 32.5h18l1.2 3H12.3z"/><path d="M10.8 38.5h23.4l-1.4-3H12.2z"/>';
-else if(kind==="Q")body='<circle cx="8.8" cy="10.5" r="2.4"/><circle cx="15.8" cy="7.5" r="2.4"/>'+
-'<circle cx="22.5" cy="6.5" r="2.4"/><circle cx="29.2" cy="7.5" r="2.4"/><circle cx="36.2" cy="10.5" r="2.4"/>'+
-'<path d="M8.8 13l5.4 11.5L18 13.5l4.5 11 4.5-11 3.8 11L36.2 13l-2.4 16.5H11.2z"/>'+
-'<path d="M12 32.5h21l1.2 3H10.8z"/><path d="M10.5 38.5h24l-1.3-3H11.8z"/>';
-else body='<path d="M20.8 3.8h3.4v3.8h3.8V11h-3.8v3.8h-3.4V11H17V7.6h3.8z"/>'+
-'<path d="M12.8 18.5c3-2.4 16.4-2.4 19.4 0l-2.2 11H15z"/>'+
-'<path d="M16.5 23.5c2 1.8 10 1.8 12 0" fill="none" stroke="'+line+'" stroke-width="1.5"/>'+
-'<path d="M12.5 32.5h20l1.2 3H11.3z"/><path d="M10.8 38.5h23.4l-1.4-3H12.2z"/>';
+/* Classic board-editor silhouettes (brown/cream board, Dec 26, 2026):
+   solid black / solid white with contrasting detail lines. */
+var fill=white?"#ffffff":"#000000",edge="#000000",
+line=white?"#000000":"#ffffff",body="";
+if(kind==="P")body='<circle cx="22.5" cy="12" r="6.2"/>'+
+'<path d="M15.2 21.2c2.2-1.8 12.4-1.8 14.6 0l-1.5 3.4H16.7z"/>'+
+'<path d="M17.2 24.6h10.6l2.4 9.4H14.8z"/>'+
+'<path d="M11.8 38.6h21.4l-1.5-4.6H13.3z"/>'+
+'<path d="M15.4 28.6h14.2" fill="none" stroke="'+line+'" stroke-width="1.3"/>';
+else if(kind==="R")body='<path d="M10.5 8h6.2v4.6h3.4V8h4.8v4.6h3.4V8h6.2v9.5H10.5z"/>'+
+'<path d="M13.8 17.5h17.4l1.5 13.5H12.3z"/>'+
+'<path d="M10.8 38.6h23.4l-1.5-5H12.3z"/>'+
+'<path d="M13.4 22.6h18.2M12.9 29.6h19.2" fill="none" stroke="'+line+'" stroke-width="1.3"/>';
+else if(kind==="N")body='<path d="M13.2 38.6v-6.2c0-4.6 1.7-7.8 4.7-10.6l-7.3-1.1c-.7-2.9.5-5.3 3-7.3l1.6-6 4.4 3.4 2.6-4.3 2.3 5.1c4.9.8 7.9 4.4 7.9 9.5v17.5z"/>'+
+'<circle cx="20.6" cy="14.8" r="1.5" fill="'+line+'" stroke="none"/>'+
+'<circle cx="13.4" cy="18.6" r="1.1" fill="'+line+'" stroke="none"/>'+
+'<path d="M25.8 12.2c2.6 2.2 3.9 5 4 8.6M16.8 27.8c2.8-1.3 5.7-1.2 8.6.3" fill="none" stroke="'+line+'" stroke-width="1.3"/>';
+else if(kind==="B")body='<circle cx="22.5" cy="6.4" r="2.5"/>'+
+'<path d="M22.5 9.2c5 4.4 7.9 8.5 7.9 13 0 4.6-3.3 7.6-7.9 7.6s-7.9-3-7.9-7.6c0-4.5 2.9-8.6 7.9-13z"/>'+
+'<path d="M22.5 14.5v8M18.8 18.2h7.4" fill="none" stroke="'+line+'" stroke-width="1.7"/>'+
+'<path d="M13.8 32.8h17.4l1.2 2.8H12.6z"/><path d="M11 38.6h23l-1.4-3H12.4z"/>';
+else if(kind==="Q")body='<circle cx="8.6" cy="12.6" r="2.6"/><circle cx="15.6" cy="9" r="2.6"/>'+
+'<circle cx="22.5" cy="7.8" r="2.6"/><circle cx="29.4" cy="9" r="2.6"/><circle cx="36.4" cy="12.6" r="2.6"/>'+
+'<path d="M8.6 15.4l5.8 13.1 3.9-14.6 4.2 13.3 4.2-13.3 3.9 14.6 5.8-13.1-2.7 16.2H11.3z"/>'+
+'<path d="M14.2 25.6c2.7 1.6 5.5 2.4 8.3 2.4s5.6-.8 8.3-2.4" fill="none" stroke="'+line+'" stroke-width="1.3"/>'+
+'<path d="M11.8 34.6h21.4l1.2 2.6H10.6z"/><path d="M10.6 38.6h23.8l-1.2-1.4H11.8z"/>';
+else body='<path d="M20.9 3.6h3.2v3.6h3.6v3.2h-3.6V14h-3.2v-3.6h-3.6V7.2h3.6z"/>'+
+'<path d="M12.6 31.6c-1.8-8.6 1.6-14.6 9.9-14.6s11.7 6 9.9 14.6z"/>'+
+'<path d="M16.4 26.8c1.9-3.4 10.3-3.4 12.2 0M15.2 21.8c2.2-2 12.4-2 14.6 0" fill="none" stroke="'+line+'" stroke-width="1.4"/>'+
+'<path d="M11.8 34.6h21.4l1.2 2.6H10.6z"/><path d="M10.6 38.6h23.8l-1.2-1.4H11.8z"/>';
 return '<svg viewBox="0 0 45 45" aria-hidden="true" focusable="false"><g fill="'+fill+
-'" stroke="'+edge+'" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+
+'" stroke="'+edge+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+
 body+"</g></svg>";}
 var PIECE_W={},PIECE_B={};
 "KQRBNP".split("").forEach(function(k){PIECE_W[k]=pieceSvg(k,true);PIECE_B[k]=pieceSvg(k,false);});
@@ -365,7 +372,7 @@ boardEl.innerHTML="";sqEls={};
 for(ri=0;ri<8;ri++)for(fi=0;fi<8;fi++){sq=files[fi]+ranks[ri];
 btn=document.createElement("button");btn.type="button";btn.setAttribute("data-sq",sq);
 btn.className="chess-sq "+(((fi+ri)%2)?"dark":"light");
-btn.innerHTML='<span class="chess-piece"></span>'+(fi===0||ri===7?'<span class="coord">'+sq+"</span>":"");
+btn.innerHTML='<span class="chess-piece"></span>'+(fi===7?'<span class="coord coord-rank">'+ranks[ri]+"</span>":"")+(ri===7?'<span class="coord coord-file">'+files[fi]+"</span>":"");
 boardEl.appendChild(btn);sqEls[sq]=btn;}
 boardBuiltFor=flipped;}
 function optimalUci(){
