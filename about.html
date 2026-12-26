@@ -76,7 +76,6 @@ html{scrollbar-gutter:stable}
 .chess-sq.movable-b::before{background:#111;border:2px solid #fff}
 .chess-sq.selected{box-shadow:inset 0 0 0 4px #38bdf8}
 .chess-sq.optimal.selected,.chess-sq.optimal-from.selected{box-shadow:inset 0 0 0 999px rgba(255,216,77,.45),inset 0 0 0 5px #38bdf8}
-.chess-sq.hint{box-shadow:inset 0 0 0 4px #38bdf8}
 .chess-sq.last{box-shadow:inset 0 0 0 999px rgba(255,216,77,.30)}
 .chess-sq.last.optimal{box-shadow:inset 0 0 0 999px rgba(255,216,77,.65),inset 0 0 0 5px #ffd84d}
 .chess-sq.last.optimal-from{box-shadow:inset 0 0 0 999px rgba(255,216,77,.35),inset 0 0 0 5px #ffd84d}
@@ -90,6 +89,7 @@ html{scrollbar-gutter:stable}
 .chess-buttons button:hover,.chess-selector button:hover{background:#1d3a7d}
 .chess-selector{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
 .chess-selector button[aria-pressed="true"]{background:#d9b45b;color:#07142f;border-color:#d9b45b;font-weight:bold}
+.chess-pool-count{display:block;font-size:13px;line-height:1.25;opacity:.82;font-weight:normal;margin-top:.12rem}
 .chess-played-summary{display:inline-block;color:#ffd84d;background:rgba(217,180,91,.14);border:1px solid rgba(217,180,91,.55);border-radius:999px;padding:.3rem .9rem;font-size:17px;line-height:1.35;min-height:1.35em;margin:.35rem 0 .15rem}
 .chess-moves{height:150px;overflow:auto;overscroll-behavior:contain;background:rgba(255,255,255,.06);border-radius:8px;padding:.6rem .8rem;font-size:14px;line-height:1.55}
 .chess-moves b{color:#ffd84d}
@@ -97,20 +97,20 @@ html{scrollbar-gutter:stable}
 </style>
 <section class="chess-trainer" id="chess-trainer" aria-label="Chess trainer">
 <h2>Chess trainer</h2>
-<p>Pick a player and a color. The trainer follows one real game from that player's wins. The <strong>gold-ringed piece</strong> moves to the <strong>gold square</strong> — that is the winning move, and the text under the board names it (for example, pawn e4 to d5), even when the gold square holds a piece to capture. You may play a different move if it also comes from a game your color won — the trainer switches to that game. Moves from games your color lost are not allowed. A dot in your color marks each piece you can move. Tap the piece, then tap where it goes.</p>
+<p>Choose a chess legend and color. Move the gold piece to the gold square for the next move on the defined line. Other famous games are available too — the trainer plays the losing side.</p>
 <div class="chess-selector" role="group" aria-label="Choose trainer">
-<button type="button" id="chess-pool-spassky" aria-pressed="true">Boris Spassky</button>
-<button type="button" id="chess-pool-esserman" aria-pressed="false">Marc Esserman</button>
-<button type="button" id="chess-pool-tal" aria-pressed="false">Mikhail Tal</button>
-<button type="button" id="chess-pool-blackburne" aria-pressed="false">Joseph Blackburne</button>
-<button type="button" id="chess-pool-morphy" aria-pressed="false">Paul Morphy</button>
-<button type="button" id="chess-pool-magnus" aria-pressed="false">Magnus Carlsen</button>
+<button type="button" id="chess-pool-spassky" aria-pressed="true">Boris Spassky<span class="chess-pool-count" id="chess-pool-count-spassky"></span></button>
+<button type="button" id="chess-pool-esserman" aria-pressed="false">Marc Esserman<span class="chess-pool-count" id="chess-pool-count-esserman"></span></button>
+<button type="button" id="chess-pool-tal" aria-pressed="false">Mikhail Tal<span class="chess-pool-count" id="chess-pool-count-tal"></span></button>
+<button type="button" id="chess-pool-blackburne" aria-pressed="false">Joseph Blackburne<span class="chess-pool-count" id="chess-pool-count-blackburne"></span></button>
+<button type="button" id="chess-pool-morphy" aria-pressed="false">Paul Morphy<span class="chess-pool-count" id="chess-pool-count-morphy"></span></button>
+<button type="button" id="chess-pool-magnus" aria-pressed="false">Magnus Carlsen<span class="chess-pool-count" id="chess-pool-count-magnus"></span></button>
 </div>
-<div><span class="chess-played-summary" id="chess-played-summary" aria-live="polite"></span></div>
 <div class="chess-selector" role="group" aria-label="Choose your color">
 <button type="button" id="chess-color-white" aria-pressed="true">Play White</button>
 <button type="button" id="chess-color-black" aria-pressed="false">Play Black</button>
 </div>
+<div><span class="chess-played-summary" id="chess-played-summary" aria-live="polite"></span></div>
 <div class="chess-layout">
 <div class="chess-board-wrap"><div class="chess-board" id="chess-board" role="grid" aria-label="Chess board"></div><div class="chess-banner" id="chess-banner" role="status" aria-live="polite" hidden><span id="chess-banner-text"></span><button type="button" id="chess-banner-close" aria-label="Dismiss">&times;</button></div></div>
 <div class="chess-panel">
@@ -118,10 +118,7 @@ html{scrollbar-gutter:stable}
 <div id="chess-score"></div>
 <div class="chess-buttons">
 <button type="button" id="chess-new">New game</button>
-<button type="button" id="chess-hint">Hint</button>
-<button type="button" id="chess-reveal">Reveal / next</button>
 <button type="button" id="chess-back">Back</button>
-<button type="button" id="chess-flip">Flip board</button>
 </div>
 <div class="chess-moves" id="chess-moves" aria-label="Moves played"></div>
 </div>
@@ -172,8 +169,7 @@ var playedSummaryEl=document.getElementById("chess-played-summary");
 var poolKey="spassky",playerColor="w",flipped=false;
 /* Played-line tracking, persisted in this browser's localStorage:
    {poolKey:{lineId:count}}. A line counts once per new game, after the
-   player makes a move in it (Reveal counts; merely opening a random game
-   does not). Switching to another winning line mid-game counts that line
+   player makes a move in it (merely opening a random game does not). Switching to another winning line mid-game counts that line
    too, once, when the player moves in it. Back does not un-count. */
 var PLAYED_KEY="chessTrainerPlayedV1",playedCounts={},countedThisGame={};
 try{var savedPlayed=window.localStorage.getItem(PLAYED_KEY);
@@ -191,6 +187,14 @@ countedThisGame[g.id]=true;
 if(!playedCounts[poolKey])playedCounts[poolKey]={};
 playedCounts[poolKey][g.id]=(playedCounts[poolKey][g.id]||0)+1;
 savePlayed();}
+var POOL_KEYS=["spassky","esserman","tal","blackburne","morphy","magnus"],poolLineIds={};
+POOL_KEYS.forEach(function(k){poolLineIds[k]=DATA[k].map(function(g){return lineId(g[0],g[1],g[2]);});});
+function distinctPlayedFor(k){var pool=playedCounts[k],n=0;
+if(pool)poolLineIds[k].forEach(function(id){if(pool[id]>0)n++;});
+return n;}
+function updatePoolCounts(){POOL_KEYS.forEach(function(k){
+var el=document.getElementById("chess-pool-count-"+k);
+if(el)el.textContent=distinctPlayedFor(k)+"/"+DATA[k].length;});}
 /* True randomness from RANDOM.ORG (atmospheric noise), batched: one request
    fetches 100 integers, consumed one per pick, refilled when low. Picks never
    wait on the network -- if the pool is empty (offline, blocked, slow, or
@@ -221,7 +225,7 @@ while(truePool.length){
 var v=truePool.shift();
 if(v<limit)return v%n;}
 return Math.floor(Math.random()*n);}
-var games=[],index={},lineIdx=0,ply=0,state=null,selected=null,hintSq=null,
+var games=[],index={},lineIdx=0,ply=0,state=null,selected=null,
 msg="",done=false,thinking=false,optimalCount=0,playerMoves=0,history=[],playedSans=[],timer=null,
 animating=false,animGen=0,animOverlays=[],animHidden=[];
 /* Move pacing: piece slides ~340ms, then a short beat before the trainer
@@ -316,7 +320,6 @@ var wantHtml=p?(isWhite(p)?PIECE_W[p.toUpperCase()]:PIECE_B[p.toUpperCase()]):""
 if(pieceEl._html!==wantHtml){pieceEl.innerHTML=wantHtml;pieceEl._html=wantHtml;}
 pieceEl.className="chess-piece";
 btn.classList.toggle("selected",selected===sq);
-btn.classList.toggle("hint",hintSq===sq);
 btn.classList.toggle("optimal",opt===sq);
 btn.classList.toggle("optimal-from",optFrom===sq);
 btn.classList.toggle("movable-w",!!movable[sq]&&playerColor==="w");
@@ -327,9 +330,9 @@ if(msg)statusEl.textContent=msg;
 else if(done)statusEl.textContent="Line complete.";
 else if(thinking)statusEl.textContent="Trainer is moving…";
 else statusEl.textContent=(playerColor==="w"?"White":"Black")+" to move. "+suggestionText();
-var playedN=playedCount(line()),distinctPlayed=0;
-games.forEach(function(g){if(playedCount(g)>0)distinctPlayed++;});
-playedSummaryEl.textContent="You\u2019ve played "+distinctPlayed+"/"+games.length+" lines";
+var playedN=playedCount(line());
+updatePoolCounts();
+playedSummaryEl.textContent="You\u2019ve played "+distinctPlayedFor(poolKey)+"/"+games.length+" lines";
 scoreEl.textContent=POOLNAMES[poolKey]+" · "+line().label+" · played "+playedN+(playedN===1?" time":" times");
 var list="",i;for(i=0;i<playedSans.length;i++){
 if(i%2===0)list+=(i/2+1)+". ";list+=playedSans[i]+" ";}
@@ -380,7 +383,7 @@ animHidden=[];animating=false;cb();},SLIDE_MS+40);}
 function pieceHtmlAt(sq){var p=state.b[sq];
 return p?(isWhite(p)?PIECE_W[p.toUpperCase()]:PIECE_B[p.toUpperCase()]):"";}
 function finishLine(){
-done=true;selected=null;hintSq=null;
+done=true;selected=null;
 var g=line();
 if(g.result===2)msg="Training line complete. New game?";
 else msg="Line complete — "+(g.result===1?"White":"Black")+" wins. New game?";
@@ -403,7 +406,7 @@ function doPlayerMove(uci,isOptimal,switched){
 snapshot();markPlayed();playerMoves++;if(isOptimal)optimalCount++;
 var san=line().sans[ply],html=pieceHtmlAt(uci.slice(0,2));
 applyUci(state,uci);playedSans.push(san);ply++;
-selected=null;hintSq=null;
+selected=null;
 msg=(switched?"Good move — switched to a new winning line. ":"")+
 (isOptimal?"Optimal: "+san+".":"Played "+san+".");
 render();
@@ -436,7 +439,7 @@ if(timer)clearTimeout(timer);
 cancelAnim();
 var cands=[];games.forEach(function(g,i){if(allowedForPlayer(g))cands.push(i);});
 lineIdx=cands[trueIndex(cands.length)];
-ply=0;state=startState();selected=null;hintSq=null;done=false;thinking=false;
+ply=0;state=startState();selected=null;done=false;thinking=false;
 optimalCount=0;playerMoves=0;history=[];playedSans=[];uniqueShown={};countedThisGame={};hideBanner();
 flipped=playerColor==="b";
 msg="New game."+(playerColor==="b"?" Trainer moves first.":" "+suggestionText());
@@ -460,19 +463,11 @@ document.getElementById("chess-pool-magnus").onclick=function(){setPool("magnus"
 document.getElementById("chess-color-white").onclick=function(){setColor("w");};
 document.getElementById("chess-color-black").onclick=function(){setColor("b");};
 document.getElementById("chess-new").onclick=newGame;
-document.getElementById("chess-hint").onclick=function(){
-if(done||thinking||animating||state.turn!==playerColor)return;
-var uci=line().ucis[ply],from=uci.slice(0,2),p=state.b[from];
-hintSq=from;msg="Hint: "+suggestionText();render();};
-document.getElementById("chess-reveal").onclick=function(){
-if(done||thinking||animating||state.turn!==playerColor)return;
-msg="";doPlayerMove(line().ucis[ply],false,false);};
 document.getElementById("chess-back").onclick=function(){
 if(thinking||animating||!history.length)return;
 var h=history.pop();lineIdx=h.lineIdx;ply=h.ply;state=h.state;
 optimalCount=h.optimalCount;playerMoves=h.playerMoves;playedSans=h.playedSans;
-done=false;selected=null;hintSq=null;hideBanner();msg="Back. Your move.";render();};
-document.getElementById("chess-flip").onclick=function(){if(animating)return;flipped=!flipped;render();};
+done=false;selected=null;hideBanner();msg="Back. Your move.";render();};
 /* Register the tap the instant the finger lands: a small drag after
    touchdown can't scroll the page (touch-action:none) or lose the tap. */
 boardEl.addEventListener("pointerdown",function(e){
@@ -489,6 +484,7 @@ if(btn)tapSquare(btn.getAttribute("data-sq"));});
 refillTruePool();loadPool();newGame();
 })();
 </script>
+
 
 
 
