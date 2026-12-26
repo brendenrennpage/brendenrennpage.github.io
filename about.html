@@ -168,9 +168,10 @@ var bannerEl=document.getElementById("chess-banner"),bannerText=document.getElem
 var playedSummaryEl=document.getElementById("chess-played-summary");
 var poolKey="spassky",playerColor="w",flipped=false;
 /* Played-line tracking, persisted in this browser's localStorage:
-   {poolKey:{lineId:count}}. A line counts once per new game, after the
-   player makes a move in it (merely opening a random game does not). Switching to another winning line mid-game counts that line
-   too, once, when the player moves in it. Back does not un-count. */
+   {poolKey:{lineId:count}}. A line counts only when it is completed to
+   the end, once per new game -- not on the first move. If the player
+   switches lines mid-game, only the line actually finished counts.
+   Back after completion does not un-count or double-count. */
 var PLAYED_KEY="chessTrainerPlayedV1",playedCounts={},countedThisGame={};
 try{var savedPlayed=window.localStorage.getItem(PLAYED_KEY);
 if(savedPlayed){var parsedPlayed=JSON.parse(savedPlayed);
@@ -383,7 +384,7 @@ animHidden=[];animating=false;cb();},SLIDE_MS+40);}
 function pieceHtmlAt(sq){var p=state.b[sq];
 return p?(isWhite(p)?PIECE_W[p.toUpperCase()]:PIECE_B[p.toUpperCase()]):"";}
 function finishLine(){
-done=true;selected=null;
+done=true;selected=null;markPlayed();
 var g=line();
 if(g.result===2)msg="Training line complete. New game?";
 else msg="Line complete — "+(g.result===1?"White":"Black")+" wins. New game?";
@@ -403,7 +404,7 @@ msg="Trainer played "+san+". "+suggestionText();render();});
 function snapshot(){history.push({lineIdx:lineIdx,ply:ply,state:cloneState(state),
 optimalCount:optimalCount,playerMoves:playerMoves,playedSans:playedSans.slice()});}
 function doPlayerMove(uci,isOptimal,switched){
-snapshot();markPlayed();playerMoves++;if(isOptimal)optimalCount++;
+snapshot();playerMoves++;if(isOptimal)optimalCount++;
 var san=line().sans[ply],html=pieceHtmlAt(uci.slice(0,2));
 applyUci(state,uci);playedSans.push(san);ply++;
 selected=null;
@@ -484,6 +485,7 @@ if(btn)tapSquare(btn.getAttribute("data-sq"));});
 refillTruePool();loadPool();newGame();
 })();
 </script>
+
 
 
 
