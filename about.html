@@ -90,6 +90,7 @@ html{scrollbar-gutter:stable}
 .chess-buttons button:hover,.chess-selector button:hover{background:#1d3a7d}
 .chess-selector{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
 .chess-selector button[aria-pressed="true"]{background:#d9b45b;color:#07142f;border-color:#d9b45b;font-weight:bold}
+.chess-played-summary{display:inline-block;color:#ffd84d;background:rgba(217,180,91,.14);border:1px solid rgba(217,180,91,.55);border-radius:999px;padding:.3rem .9rem;font-size:17px;line-height:1.35;min-height:1.35em;margin:.35rem 0 .15rem}
 .chess-moves{height:150px;overflow:auto;overscroll-behavior:contain;background:rgba(255,255,255,.06);border-radius:8px;padding:.6rem .8rem;font-size:14px;line-height:1.55}
 .chess-moves b{color:#ffd84d}
 @media(max-width:700px){.chess-trainer{padding:.8rem .6rem;margin:2rem -.8rem}.chess-layout{grid-template-columns:1fr}.chess-panel{order:2}.chess-board-wrap{max-width:100%}.chess-status{font-size:17px;min-height:4.05em}.chess-moves{height:110px}.chess-sq{font-size:clamp(26px,9vw,44px)}}
@@ -105,6 +106,7 @@ html{scrollbar-gutter:stable}
 <button type="button" id="chess-pool-morphy" aria-pressed="false">Paul Morphy</button>
 <button type="button" id="chess-pool-magnus" aria-pressed="false">Magnus Carlsen</button>
 </div>
+<div><span class="chess-played-summary" id="chess-played-summary" aria-live="polite"></span></div>
 <div class="chess-selector" role="group" aria-label="Choose your color">
 <button type="button" id="chess-color-white" aria-pressed="true">Play White</button>
 <button type="button" id="chess-color-black" aria-pressed="false">Play Black</button>
@@ -166,7 +168,29 @@ var NAMES={K:"king",Q:"queen",R:"rook",B:"bishop",N:"knight",P:"pawn"};
 var boardEl=document.getElementById("chess-board"),statusEl=document.getElementById("chess-status"),
 scoreEl=document.getElementById("chess-score"),movesEl=document.getElementById("chess-moves");
 var bannerEl=document.getElementById("chess-banner"),bannerText=document.getElementById("chess-banner-text"),bannerTimer=null,uniqueShown={};
+var playedSummaryEl=document.getElementById("chess-played-summary");
 var poolKey="spassky",playerColor="w",flipped=false;
+/* Played-line tracking, persisted in this browser's localStorage:
+   {poolKey:{lineId:count}}. A line counts once per new game, after the
+   player makes a move in it (Reveal counts; merely opening a random game
+   does not). Switching to another winning line mid-game counts that line
+   too, once, when the player moves in it. Back does not un-count. */
+var PLAYED_KEY="chessTrainerPlayedV1",playedCounts={},countedThisGame={};
+try{var savedPlayed=window.localStorage.getItem(PLAYED_KEY);
+if(savedPlayed){var parsedPlayed=JSON.parse(savedPlayed);
+if(parsedPlayed&&typeof parsedPlayed==="object")playedCounts=parsedPlayed;}}catch(e){}
+function savePlayed(){try{window.localStorage.setItem(PLAYED_KEY,JSON.stringify(playedCounts));}catch(e){}}
+function lineId(result,label,ucis){var s=result+"|"+label+"|"+ucis,h=5381,i;
+for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;
+return h.toString(36)+"-"+s.length;}
+function playedCount(g){var pool=playedCounts[poolKey];
+return (pool&&pool[g.id])||0;}
+function markPlayed(){
+var g=line();if(!g||countedThisGame[g.id])return;
+countedThisGame[g.id]=true;
+if(!playedCounts[poolKey])playedCounts[poolKey]={};
+playedCounts[poolKey][g.id]=(playedCounts[poolKey][g.id]||0)+1;
+savePlayed();}
 /* True randomness from RANDOM.ORG (atmospheric noise), batched: one request
    fetches 100 integers, consumed one per pick, refilled when low. Picks never
    wait on the network -- if the pool is empty (offline, blocked, slow, or
@@ -230,7 +254,7 @@ for(r=8;r>=1;r--)for(f=0;f<8;f++){p=s.b["abcdefgh"[f]+r];out+=p||".";}
 return out+s.turn+s.castling+s.ep;}
 function loadPool(){
 games=DATA[poolKey].map(function(g){return{result:g[0],label:g[1],
-ucis:g[2].split(" "),sans:g[3].split(" ")};});
+ucis:g[2].split(" "),sans:g[3].split(" "),id:lineId(g[0],g[1],g[2])};});
 index={};
 games.forEach(function(g,gi){var s=startState();
 g.ucis.forEach(function(uci,pi){var k=posKey(s);
@@ -303,7 +327,10 @@ if(msg)statusEl.textContent=msg;
 else if(done)statusEl.textContent="Line complete.";
 else if(thinking)statusEl.textContent="Trainer is moving…";
 else statusEl.textContent=(playerColor==="w"?"White":"Black")+" to move. "+suggestionText();
-scoreEl.textContent=POOLNAMES[poolKey]+" · "+line().label+" · Optimal "+optimalCount+" / "+playerMoves;
+var playedN=playedCount(line()),distinctPlayed=0;
+games.forEach(function(g){if(playedCount(g)>0)distinctPlayed++;});
+playedSummaryEl.textContent="You\u2019ve played "+distinctPlayed+"/"+games.length+" lines";
+scoreEl.textContent=POOLNAMES[poolKey]+" · "+line().label+" · played "+playedN+(playedN===1?" time":" times");
 var list="",i;for(i=0;i<playedSans.length;i++){
 if(i%2===0)list+=(i/2+1)+". ";list+=playedSans[i]+" ";}
 movesEl.innerHTML=list?("<b>Played:</b> "+list):"No moves yet.";
@@ -373,7 +400,7 @@ msg="Trainer played "+san+". "+suggestionText();render();});
 function snapshot(){history.push({lineIdx:lineIdx,ply:ply,state:cloneState(state),
 optimalCount:optimalCount,playerMoves:playerMoves,playedSans:playedSans.slice()});}
 function doPlayerMove(uci,isOptimal,switched){
-snapshot();playerMoves++;if(isOptimal)optimalCount++;
+snapshot();markPlayed();playerMoves++;if(isOptimal)optimalCount++;
 var san=line().sans[ply],html=pieceHtmlAt(uci.slice(0,2));
 applyUci(state,uci);playedSans.push(san);ply++;
 selected=null;hintSq=null;
@@ -410,7 +437,7 @@ cancelAnim();
 var cands=[];games.forEach(function(g,i){if(allowedForPlayer(g))cands.push(i);});
 lineIdx=cands[trueIndex(cands.length)];
 ply=0;state=startState();selected=null;hintSq=null;done=false;thinking=false;
-optimalCount=0;playerMoves=0;history=[];playedSans=[];uniqueShown={};hideBanner();
+optimalCount=0;playerMoves=0;history=[];playedSans=[];uniqueShown={};countedThisGame={};hideBanner();
 flipped=playerColor==="b";
 msg="New game."+(playerColor==="b"?" Trainer moves first.":" "+suggestionText());
 render();
@@ -462,6 +489,9 @@ if(btn)tapSquare(btn.getAttribute("data-sq"));});
 refillTruePool();loadPool();newGame();
 })();
 </script>
+
+
+
 
 
 
